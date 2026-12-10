@@ -18,6 +18,7 @@ data/checkpoints.sqlite3
 qdrant_storage/
 outputs/
 *.log
+*.mp4
 
 # IDE
 .vscode/
