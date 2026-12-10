@@ -12,13 +12,19 @@ build/
 # Environment & secrets
 .env
 
-# Runtime artifacts & local storage
+# Runtime artifacts, local storage, videos & personal notes
 data/vector_store.json
 data/checkpoints.sqlite3
 qdrant_storage/
 outputs/
+notes/
 *.log
 *.mp4
+*.mov
+*.mkv
+*.avi
+*.mp3
+*.wav
 
 # IDE
 .vscode/
