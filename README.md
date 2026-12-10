@@ -13,6 +13,10 @@
 
 *API anahtarı veya bulut maliyeti olmadan; LLM temellerini, sıfırdan özyinelemeli ajanları, StateGraph/Multi-Agent orkestrasyonunu, vektör tabanlı RAG sistemini, yerel sesli asistanı, PEFT ince ayar matematiğini (LoRA, DoRA, QDoRA, PiSSA) ve GPU bellek/bant genişliği çıkarım fiziğini (KV Cache, Roofline, MoE) tek bir interaktif mühendislik çalışma masasında birleştiren açık kaynak platform.*
 
+<br/>
+
+<img src="docs/screenshots/01_genel_donanim_benchmark.png" alt="LocalAI Engineering Lab Ana Ekran ve Canlı Ollama Benchmark" width="96%"/>
+
 </div>
 
 ---
@@ -20,6 +24,7 @@
 ## İçindekiler
 
 - [Projenin Amacı ve Mühendislik Felsefesi](#projenin-amacı-ve-mühendislik-felsefesi)
+- [Ekran Görüntüleri (Canlı Sistemden)](#ekran-görüntüleri-canlı-sistemden)
 - [Sistem Mimarisi](#sistem-mimarisi)
 - [8 Mühendislik Sütunu (Detaylı Modül Rehberi)](#8-mühendislik-sütunu-detaylı-modül-rehberi)
   - [1. Saf HTTP LLM Çekirdeği & Stateless Kanıtı](#1-saf-http-llm-çekirdeği--stateless-kanıtı)
@@ -49,6 +54,54 @@ Modern yapay zekâ eğitimlerinin çoğu ya yalnızca üst seviye kütüphaneler
 2. **Model ve Donanım Fiziğine Hakim Olmak:** Tüketici sınıfı bir dizüstü GPU'da (4–8 GB VRAM) **LoRA / DoRA / QDoRA / PiSSA** ince ayarı nasıl planlanır? **KV Cache** neden 32K bağlamda VRAM'i doldurur? **MoE** bir 30B model neden 27B yoğun (*dense*) bir modelden kat kat hızlı çalışır?
 
 Tüm bileşenler **%100 yerel** olarak çalışır (`Ollama` + opsiyonel `Docker Qdrant`), hiçbir ücretli bulut API anahtarı gerektirmez ve hem **Web Arayüzü (FastAPI)** hem de **CLI** üzerinden etkileşimli olarak test edilebilir.
+
+| Öne Çıkan Özellik | Neden Önemli? |
+|---|---|
+| **%100 Yerel & Sıfır API Maliyeti** | Ollama (`llama3.2`, `nomic-embed-text`) + yerel GPU/CPU ile tamamen çevrimdışı çalışır. |
+| **Canlı Matematik & Donanım Fiziği** | Sadece metin açıklaması değil; gerçek NumPy SVD/LoRA/DoRA hesapları, KV Cache duvarı ve canlı `tok/s` benchmark'ı. |
+| **Çift Katmanlı Ajan Mimarisi** | Önce sıfırdan framework'süz Recursive Loop, ardından SQLite Checkpointer + HITL destekli StateGraph ve 3-Ajanlı Crew. |
+| **Üretim Kalitesinde Paketleme** | FastAPI + OpenAPI `/docs`, birleşik CLI, Docker Compose (Qdrant), 8/8 geçen `pytest` testi ve GitHub Actions CI. |
+
+---
+
+## Ekran Görüntüleri (Canlı Sistemden)
+
+Aşağıdaki **7 ekran görüntüsü** doğrudan yerel ortamda çalışan canlı uygulamadan (**Windows 11 + NVIDIA GeForce RTX 3050 Ti 4 GB + Ollama `llama3.2:latest` + `nomic-embed-text:latest`**) alınmıştır.
+
+### 1. Genel Bakış, Donanım Algılama & Canlı Yerel Ollama Benchmark
+Üst durum çubuğu Ollama modellerini, NVIDIA GPU/VRAM kapasitesini ve aktif vektör deposunu otomatik algılar. Tek tıkla canlı prompt çalıştırılarak gerçek `prefill_tok/s` ve `decode_tok/s` hızı ölçülür.
+
+![Genel Bakış ve Canlı Ollama Benchmark](docs/screenshots/01_genel_donanim_benchmark.png)
+
+### 2. LLM Temelleri — Saf HTTP JSON İsteği & Stateless vs Stateful Canlı Kanıtı
+Sol panel ham `/api/chat` HTTP yükünü ve üretim hızını şeffaf biçimde gösterir. Sağ panelde 3 turlu canlı deney yer alır: geçmiş gönderilmeden sorulduğunda model **`"I don't know."`** der; konuşma geçmişi eklendiğinde ise öğretilen bilgiyi eksiksiz hatırlar.
+
+![LLM Temelleri ve Stateless Kanıtı](docs/screenshots/02_llm_temelleri_stateless.png)
+
+### 3. Sıfırdan Recursive Tool-Calling Agent & StateGraph Human-in-the-Loop
+Üst bölümde framework'süz yazılan özyinelemeli ajan `plan_finetuning` aracını kendi seçip çağırır ve 2 adımlık araç izini (`trace`) gösterir. Alt sol panelde **StateGraph** akışı `inference_specialist` düğümünden sonra **Human-in-the-Loop** ile SQLite checkpoint'e kaydedilip insan onayı (`waiting_human_approval`) için duraklatılır.
+
+![Recursive Tool-Calling Agent ve StateGraph HITL](docs/screenshots/03_recursive_agent_workflow.png)
+
+### 4. Embeddings & Hibrit RAG — 768 Boyutlu Vektör İndeksleme ve Kaynaklı Arama
+`nomic-embed-text` ile 4 teknik rehber 21 anlamsal parçaya ayrılıp 768 boyutlu vektörler olarak indekslenir; sorgularda Cosine benzerlik skorları ve kaynak dosya adlarıyla yanıt üretilir.
+
+![RAG Vektör İndeksleme ve Anlamsal Arama](docs/screenshots/04_rag_vektor_arama.png)
+
+### 5. Fine-Tuning Lab — QDoRA VRAM Planlayıcı & Canlı NumPy LoRA / DoRA / PiSSA Matematiği
+Sol panel seçilen model ve yöntem (QDoRA/QLoRA/LoRA/DoRA/PiSSA) için VRAM bütçesi, Quantization tablosu, hazır PEFT+TRL eğitim betiği ve Ollama `Modelfile` üretir. Sağ panel `512x512` matris üzerinde canlı NumPy hesabıyla **%96.88 parametre azalmasını**, DoRA büyüklük+yön güncellemesini ve PiSSA SVD ayrıştırmasını hesaplar.
+
+![Fine-Tuning Lab VRAM Planlayıcı ve NumPy Matematiği](docs/screenshots/05_finetuning_lab_lora_dora_pissa.png)
+
+### 6. LLM Inference Fiziği — 32K KV Cache Duvarı, Roofline & Sistem-1 Karar Motoru
+`qwen3-8b` modelinin 32K bağlamda FP16 ile tek sohbette **4.83 GB KV Cache** tükettiğini, MoE vs Dense bant genişliği hız farkını (`44.29 tok/s` vs dense) ve altta Sistem-1 hızlı JSON sınıflandırma motorunu (`label: "inference"`, `format_valid: true`) canlı gösterir.
+
+![LLM Inference Fiziği KV Cache Roofline ve Karar Motoru](docs/screenshots/06_inference_kv_roofline.png)
+
+### 7. FastAPI OpenAPI 3.1 / Swagger Etkileşimli API Dokümantasyonu (`/docs`)
+Projenin tüm 20+ REST uç noktası standart OpenAPI 3.1 arayüzü üzerinden tarayıcıda doğrudan incelenip test edilebilir.
+
+![FastAPI OpenAPI Swagger Dokümantasyonu](docs/screenshots/07_fastapi_openapi_docs.png)
 
 ---
 
