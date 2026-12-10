@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+
+# Environment & secrets
+.env
+
+# Runtime artifacts & local storage
+data/vector_store.json
+data/checkpoints.sqlite3
+qdrant_storage/
+outputs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
