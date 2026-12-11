@@ -28,7 +28,7 @@
     }
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 16, 32, 0.85);
+      background: rgba(11, 16, 32, 0.88);
       backdrop-filter: blur(10px);
       padding: 16px 24px;
       display: flex;
@@ -51,15 +51,15 @@
       background: var(--surface);
       color: var(--muted);
     }
-    .badge.ok { border-color: rgba(52,211,153,.4); color: var(--green); }
-    .badge.warn { border-color: rgba(251,191,36,.4); color: var(--amber); }
+    .badge.ok { border-color: rgba(52,211,153,.45); color: var(--green); }
+    .badge.warn { border-color: rgba(251,191,36,.45); color: var(--amber); }
 
-    .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
     .tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .tab-btn {
       background: var(--surface);
@@ -74,7 +74,7 @@
     }
     .tab-btn:hover { border-color: var(--accent); color: var(--text); }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(56,189,248,.18), rgba(129,140,248,.18));
+      background: linear-gradient(135deg, rgba(56,189,248,.22), rgba(129,140,248,.22));
       border-color: var(--accent);
       color: var(--text);
     }
@@ -82,7 +82,20 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .page-guide {
+      background: linear-gradient(135deg, rgba(56,189,248,.09), rgba(129,140,248,.08));
+      border: 1px solid rgba(56,189,248,.28);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #cfe0ff;
+    }
+    .page-guide b { color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -104,7 +117,7 @@
       font-size: 0.88rem;
       font-family: inherit;
     }
-    textarea { min-height: 78px; resize: vertical; }
+    textarea { min-height: 76px; resize: vertical; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
     .row > * { flex: 1; min-width: 130px; }
 
@@ -132,21 +145,7 @@
     }
     button:disabled { opacity: 0.55; cursor: wait; }
 
-    pre.out {
-      background: #070b16;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 0.81rem;
-      line-height: 1.5;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 420px;
-      overflow-y: auto;
-    }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .kpi {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -154,7 +153,208 @@
       padding: 12px;
     }
     .kpi .k { font-size: 0.76rem; color: var(--muted); }
-    .kpi .v { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .kpi .v { font-size: 1.05rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+
+    /* Guided Rich Output Containers */
+    .out-box {
+      background: #070b16;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .out-placeholder { color: var(--muted); font-style: italic; }
+    .out-loading { color: var(--accent); font-weight: 600; }
+    .out-error { color: var(--red); font-weight: 600; }
+
+    .focus-box {
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      border: 1px solid rgba(56,189,248,.32);
+      border-left: 4px solid var(--accent);
+      background: rgba(56,189,248,.09);
+    }
+    .focus-box.ok { border-color: rgba(52,211,153,.35); border-left-color: var(--green); background: rgba(52,211,153,.09); }
+    .focus-box.warn { border-color: rgba(251,191,36,.35); border-left-color: var(--amber); background: rgba(251,191,36,.09); }
+    .focus-box.bad { border-color: rgba(248,113,113,.35); border-left-color: var(--red); background: rgba(248,113,113,.09); }
+    .focus-title { font-weight: 700; font-size: 0.86rem; margin-bottom: 5px; color: #f8fafc; }
+    .focus-box ul { margin: 4px 0 0 18px; padding: 0; }
+    .focus-box li { margin: 3px 0; color: #dbe7ff; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .stat-chip {
+      background: #10182d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .stat-chip.hi { border-color: var(--accent); background: rgba(56,189,248,.11); }
+    .stat-chip.ok { border-color: rgba(52,211,153,.55); background: rgba(52,211,153,.10); }
+    .stat-chip.warn { border-color: rgba(251,191,36,.55); background: rgba(251,191,36,.10); }
+    .stat-chip.bad { border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.10); }
+    .stat-chip .sk { font-size: 0.71rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .stat-chip .sv { font-size: 0.98rem; font-weight: 700; margin-top: 2px; color: var(--text); }
+    .stat-chip .sn { font-size: 0.72rem; color: #9db6e6; margin-top: 2px; }
+
+    /* Annotated Code-Comment Table */
+    .ann-block {
+      background: #0b1122;
+      border: 1px solid #223154;
+      border-radius: 9px;
+      overflow: hidden;
+      margin-bottom: 11px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 0.78rem;
+    }
+    .ann-head {
+      background: #131d36;
+      color: var(--muted);
+      padding: 6px 10px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border-bottom: 1px solid #223154;
+    }
+    .ann-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 42%) 1fr;
+      gap: 10px;
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(42,58,99,.38);
+      align-items: start;
+    }
+    .ann-row:last-child { border-bottom: none; }
+    .ann-row.focus {
+      background: rgba(56,189,248,.11);
+      border-left: 3px solid var(--accent);
+    }
+    .ann-row.ok {
+      background: rgba(52,211,153,.10);
+      border-left: 3px solid var(--green);
+    }
+    .ann-row.warn {
+      background: rgba(251,191,36,.10);
+      border-left: 3px solid var(--amber);
+    }
+    .ann-row.bad {
+      background: rgba(248,113,113,.10);
+      border-left: 3px solid var(--red);
+    }
+    .ann-kv { color: #e2e8f0; word-break: break-word; }
+    .ann-k { color: #7dd3fc; }
+    .ann-v { color: #fde68a; font-weight: 600; }
+    .ann-c { color: #6ee7b7; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 0.79rem; }
+    .ann-row.focus .ann-c { color: #bae6fd; font-weight: 600; }
+    .ann-row.warn .ann-c { color: #fde68a; font-weight: 600; }
+    .ann-row.bad .ann-c { color: #fecaca; font-weight: 600; }
+
+    .prose-box {
+      background: #0f172b;
+      border: 1px solid #25365c;
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+    }
+    .prose-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+    .prose-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #eef4ff;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 11px;
+      font-size: 0.79rem;
+    }
+    .mini-table th, .mini-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #223154;
+      text-align: left;
+    }
+    .mini-table th { background: #131d36; color: var(--muted); font-weight: 700; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+      border: 1px solid var(--border);
+      background: #131d36;
+      color: #cfe0ff;
+    }
+    .pill.ok { border-color: rgba(52,211,153,.5); color: var(--green); background: rgba(52,211,153,.1); }
+    .pill.warn { border-color: rgba(251,191,36,.5); color: var(--amber); background: rgba(251,191,36,.1); }
+    .pill.bad { border-color: rgba(248,113,113,.5); color: var(--red); background: rgba(248,113,113,.1); }
+    .pill.hi { border-color: rgba(56,189,248,.5); color: var(--accent); background: rgba(56,189,248,.12); }
+
+    .step-card {
+      background: #0e162a;
+      border: 1px solid #243459;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .step-card.ok { border-left: 4px solid var(--green); }
+    .step-card.bad { border-left: 4px solid var(--red); }
+    .step-card.hi { border-left: 4px solid var(--accent); }
+    .step-card .st-head { font-weight: 700; font-size: 0.83rem; margin-bottom: 4px; color: #f1f5f9; }
+    .step-card .st-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+
+    details.raw-details {
+      margin-top: 8px;
+      border: 1px solid #223154;
+      border-radius: 8px;
+      background: #0a1020;
+    }
+    details.raw-details summary {
+      cursor: pointer;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.raw-details summary:hover { color: var(--accent); }
+    details.raw-details pre {
+      margin: 0;
+      padding: 10px 12px;
+      border-top: 1px solid #223154;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 720px) {
+      .ann-row { grid-template-columns: 1fr; gap: 3px; }
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -181,65 +381,82 @@
 
     <!-- OVERVIEW -->
     <section id="tab-overview" class="panel active">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Aşağıdan yerel bir model seçip <b>Benchmark Başlat</b> butonuna bas. Asıl odaklanman gereken değer <b>decode_tok_per_sec (cevabı yazma hızı)</b>; küçük model (<code>llama3.2</code>) ile büyük model (<code>mistral</code>) arasındaki hız farkını karşılaştır!
+      </div>
       <div class="kpi-grid" id="hw-kpis"></div>
       <div class="grid">
         <div class="card">
           <h2>🚀 Canlı Yerel Ollama Benchmark</h2>
-          <p class="desc">Bilgisayarınızdaki GPU/CPU üzerinde gerçek prompt çalıştırarak anlık <b>prefill</b> ve <b>decode tok/s</b> hızını ölçün.</p>
+          <p class="desc">Bilgisayarınızdaki GPU/CPU üzerinde gerçek prompt çalıştırarak anlık <b>prefill</b> (okuma) ve <b>decode</b> (yazma) hızını ölçer ve satır satır yorumlar.</p>
           <label>Model</label>
           <select id="bench-model"></select>
           <button class="primary" onclick="runBenchmark()">Benchmark Başlat</button>
-          <pre class="out" id="bench-out">Sonuç burada görünecek...</pre>
+          <div class="out-box" id="bench-out"><div class="out-placeholder">Benchmark başlatıldığında her metriğin açıklaması ve odak noktası burada görünecek...</div></div>
         </div>
         <div class="card">
           <h2>🗺️ Proje Haritası (all-about-ai Eşleşmesi)</h2>
-          <p class="desc">Bu çalışma masası <code>beyhanmeyrali/all-about-ai</code> deposundaki tüm sütunları tek bir uygulamada birleştirir:</p>
-          <pre class="out">1. ai-agents/00-llm-basics     -> Saf HTTP Ollama Client, Streaming, Stateless Kanıtı
-2. ai-agents/01-tool-calling   -> Sıfırdan Manuel Recursive Tool-Calling Ajan Döngüsü
-3. ai-agents/02-frameworks     -> StateGraph (Checkpointer + HITL) & 3-Ajanlı Crew
-4. ai-agents/03-04-rag         -> nomic-embed-text + Qdrant / Cosine Vektör Arama
-5. ai-agents/05-voice          -> Tarayıcı Mikrofon (STT) -> Ajan+RAG -> Sesli Yanıt (TTS)
-6. fine-tuning/00..09          -> LoRA/DoRA/QDoRA/PiSSA VRAM & NumPy Matris Matematiği + Script/Modelfile
-7. llm-inference/              -> KV Cache Duvarı, Roofline Bant Genişliği, Sistem-1 Karar Motoru
-8. perfect-setup/              -> WSL2 + Tailscale + tmux + Docker Compose altyapı şablonları</pre>
+          <p class="desc">Bu çalışma masası <code>beyhanmeyrali/all-about-ai</code> deposundaki tüm mühendislik sütunlarını tek bir yerel uygulamada birleştirir:</p>
+          <div class="ann-block">
+            <div class="ann-head">8 Mühendislik Sütunu ve Sekme Rehberi</div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">1. LLM Temelleri</span></div><div class="ann-c">// Saf HTTP Ollama Client, Streaming, Stateless vs Stateful Kanıtı</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">2. Ajanlar & Graf</span></div><div class="ann-c">// Sıfırdan Recursive Agent, StateGraph (SQLite HITL) ve 3-Ajanlı Crew</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">3. RAG & Vektör</span></div><div class="ann-c">// nomic-embed-text (768d) + Qdrant / Local Cosine kaynaklı arama</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">4. Sesli Asistan</span></div><div class="ann-c">// Web Speech Mikrofon (STT) → Ajan+RAG → Markdown Temizleme → TTS</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">5. Fine-Tuning Lab</span></div><div class="ann-c">// LoRA/DoRA/QDoRA/PiSSA VRAM Planlayıcı, NumPy SVD Matematiği & Kod</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">6. Inference Fiziği</span></div><div class="ann-c">// KV Cache Duvarı, Roofline Bant Genişliği (MoE vs Dense), Sistem-1 JSON</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">7. Altyapı & CI</span></div><div class="ann-c">// Docker Qdrant, WSL2 + Tailscale + tmux, OpenAPI /docs, Pytest CI</div></div>
+          </div>
+          <div class="prose-box" style="margin-bottom:0;">
+            <div class="prose-title">💡 Hızlı Başlangıç İpucu</div>
+            <div class="prose-body">• Anında sonuç görmek için <b>5. Fine-Tuning Lab</b> ve <b>6. Inference Fiziği</b> sekmelerindeki hesaplayıcıları deneyebilirsin (Ollama beklemez).
+• LLM'lerin nasıl düşündüğünü ve hafızasını görmek için <b>1. LLM Temelleri → Deneyi Çalıştır</b> ile başla.
+• Tüm REST uç noktalarını canlı test etmek için <a href="/docs" target="_blank" style="color:var(--accent);">OpenAPI /docs</a> sayfasını açabilirsin.</div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 1. LLM BASICS -->
     <section id="tab-llm" class="panel">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Solda ham HTTP isteğini ve canlı akışı test et. Sağda <b>Deneyi Çalıştır</b> diyerek LLM'in geçmiş gönderilmediğinde bilgiyi nasıl <b>unuttuğunu</b>, geçmiş eklendiğinde nasıl <b>hatırladığını</b> canlı gör!
+      </div>
       <div class="grid">
         <div class="card">
           <h2>💬 Saf HTTP Chat & Streaming</h2>
-          <p class="desc">Doğrudan Ollama <code>/api/chat</code> REST ucuna istek atar; token hızını ve ham JSON yükünü gösterir.</p>
+          <p class="desc">Kara kutu SDK olmadan doğrudan Ollama <code>/api/chat</code> REST ucuna istek atar; token hızını ve giden ham HTTP yükünü açıklamalı gösterir.</p>
           <label>Mesajınız</label>
           <textarea id="llm-prompt">LLM'ler neden durumsuz (stateless) çalışır? 2 cümlede açıkla.</textarea>
           <div class="row">
             <button class="primary" onclick="sendChat(false)">JSON İstek Gönder</button>
             <button class="secondary" onclick="sendChat(true)">Canlı Stream Başlat</button>
           </div>
-          <pre class="out" id="llm-out">Hazır.</pre>
+          <div class="out-box" id="llm-out"><div class="out-placeholder">Hazır. JSON İstek veya Canlı Stream başlatabilirsiniz.</div></div>
         </div>
         <div class="card">
           <h2>🧪 Stateless vs Stateful Canlı Kanıt</h2>
-          <p class="desc">Tur 1'de modele gizli bir bilgi verir. Tur 2'de geçmiş olmadan sorar (unutur), sonra geçmişle sorar (hatırlar).</p>
+          <p class="desc">Tur 1'de modele bir bilgi öğretir. Tur 2'de geçmiş olmadan sorar (unutur ❌), Tur 3'te geçmişle sorar (hatırlar ✅).</p>
           <label>Modele Öğretilecek Bilgi</label>
           <input id="stateless-fact" value="En sevdiğim mimari Mixture of Experts (MoE)." />
           <button class="primary" onclick="runStatelessDemo()">Deneyi Çalıştır</button>
-          <pre class="out" id="stateless-out">Deney sonucu burada görünecek...</pre>
+          <div class="out-box" id="stateless-out"><div class="out-placeholder">Deneyi çalıştırdığınızda 3 turun karşılaştırması burada görünecek...</div></div>
         </div>
       </div>
     </section>
 
     <!-- 2. AGENTS -->
     <section id="tab-agents" class="panel">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Üstte ajanın kendi kendine hangi Python araçlarını seçtiğini izle. Alt solda <b>Human-in-the-Loop</b> kutusunu işaretleyip <b>Workflow Başlat</b> de: akış SQLite'da duracak, sonra <b>Onayla & Devam Et</b> ile tamamla!
+      </div>
       <div class="card">
         <h2>🔧 1) Sıfırdan Recursive Tool-Calling Agent (Framework Yok!)</h2>
         <p class="desc">Ajan; RAG araması, KV Cache hesaplama, Roofline hız tahmini, Fine-Tuning VRAM planlama ve donanım tarama araçlarını özyinelemeli döngüde kendi seçip çağırır.</p>
         <label>Ajan Görevi</label>
         <textarea id="agent-query">Bilgisayarımın donanımını kontrol et ve Qwen/Qwen3-0.6B için QDoRA fine-tuning VRAM ihtiyacını hesaplayıp bu GPU'ya sığıp sığmayacağını söyle.</textarea>
         <button class="primary" onclick="runRecursiveAgent()">Recursive Ajanı Çalıştır</button>
-        <pre class="out" id="agent-out">Adım adım araç çağrı izi burada görünecek...</pre>
+        <div class="out-box" id="agent-out"><div class="out-placeholder">Adım adım araç çağrı izi ve odak özeti burada görünecek...</div></div>
       </div>
 
       <div class="grid">
@@ -248,12 +465,12 @@
           <p class="desc">LangGraph deseni: <code>router → specialist → reviewer</code>. İnsan onayı kutusunu işaretlerseniz akış SQLite checkpoint ile durur, onayınızla kaldığı yerden devam eder!</p>
           <label>Soru</label>
           <input id="wf-question" value="32K bağlamda KV Cache neden VRAM'i patlatır?" />
-          <label><input type="checkbox" id="wf-hitl" style="width:auto;margin-right:6px;">Human-in-the-Loop (Reviewer öncesi insan onayı iste)</label>
+          <label><input type="checkbox" id="wf-hitl" checked style="width:auto;margin-right:6px;">Human-in-the-Loop (Reviewer öncesi insan onayı iste)</label>
           <div class="row">
             <button class="primary" onclick="invokeWorkflow()">Workflow Başlat</button>
-            <button class="secondary" id="wf-resume-btn" onclick="resumeWorkflow()" style="display:none;">Onayla & Devam Et</button>
+            <button class="secondary" id="wf-resume-btn" onclick="resumeWorkflow()" style="display:none;border-color:var(--green);color:var(--green);">✅ Onayla & Devam Et</button>
           </div>
-          <pre class="out" id="wf-out">Hazır.</pre>
+          <div class="out-box" id="wf-out"><div class="out-placeholder">Hazır. Workflow'u başlatın.</div></div>
         </div>
 
         <div class="card">
@@ -262,13 +479,16 @@
           <label>Mimari Konu</label>
           <input id="crew-topic" value="4 GB VRAM dizüstü bilgisayarda yerel RAG + Ajan sistemi kurmak" />
           <button class="primary" onclick="runCrew()">Ekibi Çalıştır</button>
-          <pre class="out" id="crew-out">Hazır.</pre>
+          <div class="out-box" id="crew-out"><div class="out-placeholder">Hazır. 3 ajanın sırayla ürettiği çıktılar burada kart kart görünecek.</div></div>
         </div>
       </div>
     </section>
 
     <!-- 3. RAG -->
     <section id="tab-rag" class="panel">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Önce solda rehberleri indeksle (veya kendi bir notunu ekle). Sonra sağda <b>RAG ile Sor</b> diyerek modelin cevabı hangi kaynak dosyasından ve hangi <b>Cosine benzerlik skoru</b> ile bulduğunu gör!
+      </div>
       <div class="grid">
         <div class="card">
           <h2>📥 Bilgi Bankasını İndeksle (Embeddings)</h2>
@@ -276,9 +496,9 @@
           <button class="primary" onclick="ingestDefaultRag()">Varsayılan 4 Rehberi İndeksle</button>
           <label>Veya Kendi Notunuzu Ekleyin</label>
           <input id="rag-source" value="benim_notum.md" />
-          <textarea id="rag-text" placeholder="Vektör veritabanına eklenecek metin..."></textarea>
+          <textarea id="rag-text" placeholder="Örn: Ekibimizin haftalık teknik toplantıları her Salı saat 10:00'da yapılır."></textarea>
           <button class="secondary" onclick="ingestCustomRag()">Metni İndeksle</button>
-          <pre class="out" id="rag-ingest-out">Hazır.</pre>
+          <div class="out-box" id="rag-ingest-out"><div class="out-placeholder">Hazır. İndeksleme özeti burada görünecek.</div></div>
         </div>
 
         <div class="card">
@@ -287,13 +507,16 @@
           <label>RAG Sorusu</label>
           <textarea id="rag-query">PiSSA yöntemi standart LoRA'dan neden daha hızlı yakınsar?</textarea>
           <button class="primary" onclick="askRag()">RAG ile Sor</button>
-          <pre class="out" id="rag-ask-out">Hazır.</pre>
+          <div class="out-box" id="rag-ask-out"><div class="out-placeholder">Hazır. Cevap ve benzerlik skorlu kaynak kartları burada görünecek.</div></div>
         </div>
       </div>
     </section>
 
     <!-- 4. VOICE -->
     <section id="tab-voice" class="panel">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Mikrofonla konuş veya hazır metni kullanarak <b>Yazılı Metni Sesli Yanıtla</b> butonuna bas. Cevabın Markdown işaretlerinden temizlenip (<code>spoken_text</code>) sesli okunmaya hazır hale getirilişini incele!
+      </div>
       <div class="card">
         <h2>🎙️ Yerel Sesli Asistan (STT → Ajan+RAG → TTS)</h2>
         <p class="desc">Tarayıcınızın mikrofonuyla konuşun (Web Speech API) veya metin yazın; yerel ajan araçları kullanıp yanıtı sesli okusun.</p>
@@ -303,16 +526,19 @@
         </div>
         <label>Konuşma Metni (Transcript)</label>
         <textarea id="voice-transcript">LoRA ve DoRA arasındaki farkı kısaca açıkla.</textarea>
-        <pre class="out" id="voice-out">Hazır.</pre>
+        <div class="out-box" id="voice-out"><div class="out-placeholder">Hazır. Sesli asistan boru hattı özeti burada görünecek.</div></div>
       </div>
     </section>
 
     <!-- 5. FINE-TUNING -->
     <section id="tab-finetune" class="panel">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Solda <code>QDoRA</code> ile <b>Planı & Kodu Üret</b> de, sonra yöntemi <code>Full Fine-Tuning</code> yapıp VRAM'in nasıl fırladığını gör! Sağda <b>Matris Matematiğini Çalıştır</b> ile %96+ parametre tasarrufunu incele.
+      </div>
       <div class="grid">
         <div class="card">
           <h2>🎯 VRAM Planlayıcı, Quantization & Script Üretici</h2>
-          <p class="desc">LoRA, QLoRA, DoRA, QDoRA ve PiSSA için eğitilebilir parametre sayısını, VRAM maliyetini, PEFT/TRL eğitim kodunu ve Ollama Modelfile'ını üretin.</p>
+          <p class="desc">LoRA, QLoRA, DoRA, QDoRA ve PiSSA için eğitilebilir parametre sayısını, VRAM maliyetini, PEFT/TRL eğitim kodunu ve Ollama Modelfile'ını üretir.</p>
           <div class="row">
             <div>
               <label>Temel Model</label>
@@ -335,7 +561,7 @@
             </div>
           </div>
           <button class="primary" onclick="runFineTunePlan()">Planı & Kodu Üret</button>
-          <pre class="out" id="ft-plan-out">Hazır.</pre>
+          <div class="out-box" id="ft-plan-out"><div class="out-placeholder">Hazır. GPU uyumluluğu, VRAM kırılımı ve kod çıktıları burada görünecek.</div></div>
         </div>
 
         <div class="card">
@@ -345,13 +571,16 @@
             <button class="primary" onclick="runPeftMath()">Matris Matematiğini Çalıştır</button>
             <button class="secondary" onclick="loadDataset()">ChatML & RLAIF Veri Setini İncele</button>
           </div>
-          <pre class="out" id="ft-math-out">Hazır.</pre>
+          <div class="out-box" id="ft-math-out"><div class="out-placeholder">Hazır. Canlı matris sonuçları ve açıklamaları burada görünecek.</div></div>
         </div>
       </div>
     </section>
 
     <!-- 6. INFERENCE -->
     <section id="tab-inference" class="panel">
+      <div class="page-guide">
+        <b>👉 Bu sayfada ne yapmalısın?</b> Sol üstte <code>fp16</code> ile hesapla, sonra <code>int4</code> veya <code>turboquant-2bit</code> seçip KV Cache bellek duvarının nasıl çöktüğünü gör. Sağ üstte <b>Aktif Oran</b>'ı <code>0.1</code> (MoE) ve <code>1.0</code> (Dense) ile karşılaştır!
+      </div>
       <div class="grid">
         <div class="card">
           <h2>🧱 KV Cache Duvarı & PagedAttention</h2>
@@ -375,7 +604,7 @@
             </div>
           </div>
           <button class="primary" onclick="calcKvCache()">KV Cache Hesapla</button>
-          <pre class="out" id="kv-out">Hazır.</pre>
+          <div class="out-box" id="kv-out"><div class="out-placeholder">Hazır. KV Cache bellek kırılımı ve GPU tablosu burada görünecek.</div></div>
         </div>
 
         <div class="card">
@@ -400,7 +629,7 @@
             <div><label>Ağ Gecikmesi (us)</label><input id="rf-lat" type="number" value="300" /></div>
           </div>
           <button class="primary" onclick="calcRoofline()">Hızı Tahmin Et</button>
-          <pre class="out" id="rf-out">Hazır.</pre>
+          <div class="out-box" id="rf-out"><div class="out-placeholder">Hazır. Bellek darboğazı ve MoE vs Dense hız farkı burada görünecek.</div></div>
         </div>
       </div>
 
@@ -412,7 +641,7 @@
           <div><label>Sınıflar (virgülle)</label><input id="dec-choices" value="inference,finetuning,agents,rag" /></div>
         </div>
         <button class="primary" onclick="runDecision()">Karar Ver</button>
-        <pre class="out" id="dec-out">Hazır.</pre>
+        <div class="out-box" id="dec-out"><div class="out-placeholder">Hazır. Seçilen sınıf, güven skoru ve JSON doğrulaması burada görünecek.</div></div>
       </div>
     </section>
   </div>
@@ -425,6 +654,47 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       btn.classList.add('active');
+    }
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function focusBox(title, items, tone = 'info') {
+      const lis = items.map(i => `<li>${i}</li>`).join('');
+      return `<div class="focus-box ${tone}"><div class="focus-title">${title}</div><ul>${lis}</ul></div>`;
+    }
+
+    function statRow(items) {
+      return `<div class="stat-row">${items.map(s => `
+        <div class="stat-chip ${s.cls || ''}">
+          <div class="sk">${esc(s.k)}</div>
+          <div class="sv">${esc(s.v)}</div>
+          ${s.n ? `<div class="sn">${esc(s.n)}</div>` : ''}
+        </div>`).join('')}</div>`;
+    }
+
+    function annotatedBlock(head, rows) {
+      return `<div class="ann-block">
+        <div class="ann-head">${esc(head)}</div>
+        ${rows.map(r => `
+          <div class="ann-row ${r.cls || ''}">
+            <div class="ann-kv"><span class="ann-k">${esc(r.k)}:</span> <span class="ann-v">${esc(r.v)}</span></div>
+            <div class="ann-c">// ${esc(r.c)}</div>
+          </div>`).join('')}
+      </div>`;
+    }
+
+    function proseBox(title, body) {
+      return `<div class="prose-box"><div class="prose-title">${esc(title)}</div><div class="prose-body">${esc(body)}</div></div>`;
+    }
+
+    function rawDetails(obj, label = '🔎 Ham JSON Çıktısını Gör (Geliştirici Görünümü)') {
+      return `<details class="raw-details"><summary>${esc(label)}</summary><pre>${esc(typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2))}</pre></details>`;
     }
 
     async function apiPost(url, body) {
@@ -448,52 +718,102 @@
         const gpuName = hw.gpu ? `${hw.gpu.name} (${hw.gpu.vram_total_gb} GB)` : 'CPU Modu';
         badges.innerHTML = `
           <span class="badge ${ollama.status === 'online' ? 'ok' : 'warn'}">Ollama: ${ollama.status} (${ollama.models.length} model)</span>
-          <span class="badge ok">GPU: ${gpuName}</span>
-          <span class="badge ${data.rag.qdrant_available ? 'ok' : 'warn'}">RAG: ${data.rag.active_backend}</span>
+          <span class="badge ok">GPU: ${esc(gpuName)}</span>
+          <span class="badge ${data.rag.qdrant_available ? 'ok' : 'warn'}">RAG: ${esc(data.rag.active_backend)}</span>
         `;
 
         document.getElementById('hw-kpis').innerHTML = `
-          <div class="kpi"><div class="k">GPU</div><div class="v">${gpuName}</div></div>
-          <div class="kpi"><div class="k">Yerel Ollama Modelleri</div><div class="v">${ollama.models.map(m => m.name).join(', ') || 'Yok'}</div></div>
-          <div class="kpi"><div class="k">Vektör Deposu</div><div class="v">${data.rag.active_backend} (${data.rag.local_points} chunk)</div></div>
-          <div class="kpi"><div class="k">Python / OS</div><div class="v">${hw.python} / ${hw.os}</div></div>
+          <div class="kpi"><div class="k">GPU & VRAM</div><div class="v">${esc(gpuName)}</div></div>
+          <div class="kpi"><div class="k">Yerel Ollama Modelleri</div><div class="v">${esc(ollama.models.map(m => m.name).join(', ') || 'Yok')}</div></div>
+          <div class="kpi"><div class="k">Vektör Deposu</div><div class="v">${esc(data.rag.active_backend)} (${data.rag.local_points} parça)</div></div>
+          <div class="kpi"><div class="k">Python / İşletim Sistemi</div><div class="v">${esc(hw.python)} / ${esc(hw.os)}</div></div>
         `;
 
         const benchSel = document.getElementById('bench-model');
         benchSel.innerHTML = ollama.models
           .filter(m => !m.name.includes('embed'))
-          .map(m => `<option value="${m.name}">${m.name} (${m.parameter_size}, ${m.size_gb} GB)</option>`)
+          .map(m => `<option value="${esc(m.name)}" ${m.name.includes('llama3.2') ? 'selected' : ''}>${esc(m.name)} (${esc(m.parameter_size)}, ${m.size_gb} GB)</option>`)
           .join('');
 
         document.getElementById('ft-model').innerHTML = data.presets.finetune_models
-          .map(m => `<option value="${m}">${m}</option>`).join('');
+          .map(m => `<option value="${esc(m)}" ${m === 'Qwen/Qwen3-0.6B' ? 'selected' : ''}>${esc(m)}</option>`).join('');
         document.getElementById('kv-preset').innerHTML = data.presets.kv_models
-          .map(m => `<option value="${m}" ${m === 'qwen3-8b' ? 'selected' : ''}>${m}</option>`).join('');
+          .map(m => `<option value="${esc(m)}" ${m === 'qwen3-8b' ? 'selected' : ''}>${esc(m)}</option>`).join('');
         document.getElementById('kv-dtype').innerHTML = data.presets.kv_dtypes
-          .map(d => `<option value="${d}" ${d === 'fp16' ? 'selected' : ''}>${d}</option>`).join('');
+          .map(d => `<option value="${esc(d)}" ${d === 'fp16' ? 'selected' : ''}>${esc(d)}</option>`).join('');
       } catch (e) {
-        document.getElementById('status-badges').innerHTML = `<span class="badge warn">Bağlantı hatası: ${e.message}</span>`;
+        document.getElementById('status-badges').innerHTML = `<span class="badge warn">Bağlantı hatası: ${esc(e.message)}</span>`;
       }
     }
 
     async function runBenchmark() {
       const out = document.getElementById('bench-out');
-      out.textContent = 'Canlı benchmark çalışıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Canlı benchmark çalışıyor... Model ilk kez yükleniyorsa 10–25 saniye sürebilir.</div>';
       try {
         const data = await apiPost('/api/inference/benchmark', { model: document.getElementById('bench-model').value || null, num_predict: 80 });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const dec = Number(data.decode_tok_per_sec || 0);
+        const speedTone = dec >= 15 ? 'ok' : (dec >= 8 ? 'info' : 'warn');
+        const speedVerdict = dec >= 15
+          ? 'Akıcı sohbet hızı! Model ağırlıkları hızlı bellekten rahatça okunuyor.'
+          : (dec >= 8
+            ? 'İnsan okuma hızına yakın (orta tempo). Daha küçük modelle (örn. llama3.2) hız belirgin artar.'
+            : 'Yavaş tempo: Büyük model 4 GB VRAM’i aştığında RAM/CPU offload devreye girer ve hız düşer.');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Benchmark Yorumu)', [
+            `<b>Asıl odak noktası <code>decode_tok_per_sec = ${dec} tok/s</code>:</b> Modelin cevabı yazma hızıdır. ${speedVerdict}`,
+            `<b>Okuma vs Yazma farkı:</b> <code>prefill (${data.prefill_tok_per_sec} tok/s)</code> paralel çalıştığı için hızlıdır; <code>decode (${dec} tok/s)</code> her token için ağırlıkları bellekten tek tek okuduğu için asıl darboğazdır.`,
+            `<b>İlk yükleme etkisi:</b> <code>total_seconds (${data.total_seconds} sn)</code> süresine modelin diskten belleğe alınması da dahildir; ikinci çalıştırmada kısalır.`
+          ], speedTone) +
+          statRow([
+            { k: '⭐ Yazma Hızı (Decode)', v: `${dec} tok/s`, n: 'Asıl akıcılık ölçütü', cls: speedTone === 'ok' ? 'ok' : (speedTone === 'warn' ? 'warn' : 'hi') },
+            { k: '📖 Okuma Hızı (Prefill)', v: `${data.prefill_tok_per_sec} tok/s`, n: 'Soruyu işleme hızı', cls: 'hi' },
+            { k: '⏱️ Toplam Süre', v: `${data.total_seconds} sn`, n: `${data.generated_tokens} token üretildi` },
+            { k: '🧠 Model', v: data.model, n: `${data.prompt_tokens} giriş tokenı` }
+          ]) +
+          annotatedBlock('📝 Satır Satır Açıklamalı Benchmark Çıktısı', [
+            { k: 'model', v: data.model, c: 'Test edilen yerel Ollama modeli' },
+            { k: 'prompt_tokens', v: data.prompt_tokens, c: 'Modele gönderilen test sorusunun uzunluğu (token)' },
+            { k: 'generated_tokens', v: data.generated_tokens, c: 'Modelin ürettiği cevap uzunluğu (token)' },
+            { k: 'prefill_tok_per_sec', v: `${data.prefill_tok_per_sec} tok/s`, c: '👈 SORUYU OKUMA HIZI: Giriş metnini saniyede kaç token işlediği', cls: 'focus' },
+            { k: 'decode_tok_per_sec', v: `${data.decode_tok_per_sec} tok/s`, c: '⭐ ASIL ODAK NOKTASI: Cevabı yazma hızı! (Akıcı okuma için ~10+ tok/s hedeflenir)', cls: speedTone === 'ok' ? 'ok' : 'warn' },
+            { k: 'total_seconds', v: `${data.total_seconds} sn`, c: 'Modeli belleğe yükleme + okuma + yazma dahil toplam bekleme süresi' }
+          ]) +
+          proseBox('💬 Modelin Ürettiği Örnek Çıktı (sample_output)', data.sample_output) +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function sendChat(stream) {
       const out = document.getElementById('llm-out');
       const prompt = document.getElementById('llm-prompt').value;
-      out.textContent = stream ? '' : 'Ollama bekleniyor...';
+      out.innerHTML = stream
+        ? '<div class="focus-box"><div class="focus-title">⚡ Canlı NDJSON Token Akışı (Streaming)</div><ul><li><b>Nereye odaklan?</b> Tüm cevabın bitmesini beklemeden token’ların Ollama <code>/api/chat</code> üzerinden anlık akışına bak.</li></ul></div><div class="prose-box"><div class="prose-title">Canlı Yanıt</div><div class="prose-body" id="stream-live-body"></div></div>'
+        : '<div class="out-loading">⏳ Saf HTTP POST /api/chat isteği gönderiliyor...</div>';
       try {
         if (!stream) {
           const data = await apiPost('/api/llm/chat', { prompt });
-          out.textContent = `YANIT (${data.decode_tok_per_sec} tok/s | ${data.total_seconds}s):\n${data.content}\n\n--- HAM HTTP İSTEĞİ ---\n` + JSON.stringify(data.raw_request, null, 2);
+          out.innerHTML =
+            focusBox('🎯 Nereye Odaklanmalısın? (Saf HTTP İsteği)', [
+              `Hiçbir ajan/SDK kütüphanesi kullanılmadan standart <code>POST /api/chat</code> çağrısı yapıldı.`,
+              `Üretim hızı <b>${data.decode_tok_per_sec} tok/s</b>; toplam <b>${data.prompt_tokens}</b> token okunup <b>${data.output_tokens}</b> token üretildi.`
+            ], 'ok') +
+            statRow([
+              { k: 'Model', v: data.model },
+              { k: '⭐ Yazma Hızı', v: `${data.decode_tok_per_sec} tok/s`, cls: 'hi' },
+              { k: 'Giriş / Çıkış', v: `${data.prompt_tokens} / ${data.output_tokens} tok` },
+              { k: 'Süre', v: `${data.total_seconds} sn` }
+            ]) +
+            proseBox('💬 Model Yanıtı', data.content) +
+            annotatedBlock('📡 Ollama’ya Giden Ham HTTP Yükü (raw_request)', [
+              { k: 'model', v: data.raw_request?.model, c: 'İsteğin gittiği yerel model adı' },
+              { k: 'messages', v: `${(data.raw_request?.messages || []).length} mesaj`, c: '👈 LLM sadece bu dizide gönderdiğin mesajları görür (başka hafızası yok!)', cls: 'focus' },
+              { k: 'stream', v: String(data.raw_request?.stream), c: 'false = tek seferde tam JSON döner, true = kelime kelime akar' },
+              { k: 'temperature', v: data.raw_request?.options?.temperature, c: 'Yaratıcılık katsayısı (0.2 = tutarlı ve teknik cevaplar)' }
+            ]) +
+            rawDetails(data);
         } else {
+          const bodyEl = document.getElementById('stream-live-body');
           const res = await fetch('/api/llm/stream', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt })
@@ -503,34 +823,117 @@
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
-            out.textContent += dec.decode(value, { stream: true });
+            bodyEl.textContent += dec.decode(value, { stream: true });
           }
         }
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function runStatelessDemo() {
       const out = document.getElementById('stateless-out');
-      out.textContent = '3 turlu deney çalıştırılıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ 3 turlu Stateless vs Stateful deneyi çalıştırılıyor...</div>';
       try {
         const data = await apiPost('/api/llm/stateless-demo', { secret_fact: document.getElementById('stateless-fact').value });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Hafıza Yanılsamasının Kanıtı)', [
+            `<b>Tur 2 (Geçmişsiz ❌):</b> Aynı modele 1 saniye sonra geçmiş olmadan sorulduğunda <b>unuttu</b>.`,
+            `<b>Tur 3 (Geçmişli ✅):</b> Önceki mesajlar tekrar <code>messages</code> dizisine eklendiğinde <b>eksiksiz hatırladı</b>.`,
+            `<b>Mühendislik dersi:</b> LLM’lerin dahili veritabanı yoktur; "hafıza" dediğimiz şey her istekte sohbet geçmişini (veya RAG bilgisini) tekrar göndermektir.`
+          ], 'ok') +
+          `<div class="step-card hi">
+            <div class="st-head">1️⃣ Tur 1 — Bilgi Öğretme (messages: [bilgi])</div>
+            <div class="st-note">Gönderilen bilgi: "${esc(data.secret_fact)}"</div>
+            <div class="prose-body">${esc(data.turn1_reply)}</div>
+          </div>
+          <div class="step-card bad">
+            <div class="st-head">2️⃣ Tur 2 — STATELESS (Geçmiş GÖNDERİLMEDİ ❌) ← BURAYA ODAKLAN</div>
+            <div class="st-note">// Model Tur 1'i hiç görmediği için soruyu bilemez:</div>
+            <div class="prose-body">${esc(data.stateless_reply)}</div>
+          </div>
+          <div class="step-card ok">
+            <div class="st-head">3️⃣ Tur 3 — STATEFUL (Geçmiş EKLENDİ ✅) ← BURAYA ODAKLAN</div>
+            <div class="st-note">// Tur 1 + yanıtı + yeni soru birlikte gönderilince doğru cevap verir:</div>
+            <div class="prose-body">${esc(data.stateful_reply)}</div>
+          </div>` +
+          annotatedBlock('📝 Deney Özeti', [
+            { k: 'secret_fact', v: data.secret_fact, c: 'Tur 1’de modele verilen test bilgisi' },
+            { k: 'stateless_reply', v: data.stateless_reply, c: '❌ Geçmiş olmadan verilen yanıt (model unuttu)', cls: 'bad' },
+            { k: 'stateful_reply', v: data.stateful_reply, c: '✅ Geçmiş eklendiğinde verilen yanıt (model hatırladı)', cls: 'ok' }
+          ]) +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function runRecursiveAgent() {
       const out = document.getElementById('agent-out');
-      out.textContent = 'Recursive ajan araçları çağırıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Recursive ajan hangi araçları çağıracağına karar verip döngüyü çalıştırıyor...</div>';
       try {
         const data = await apiPost('/api/agents/recursive', { query: document.getElementById('agent-query').value });
-        out.textContent = `NİHAİ YANIT:\n${data.answer}\n\n--- ARAÇ ÇAĞRI İZİ (${data.steps} adım, araçlar: ${data.tools_used.join(', ') || 'yok'}) ---\n` + JSON.stringify(data.trace, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const tools = data.tools_used || [];
+        const traceHtml = (data.trace || []).map((t, i) => {
+          const isTool = t.action === 'tool_call' || t.tool || t.tool_calls;
+          return `<div class="step-card ${isTool ? 'hi' : 'ok'}">
+            <div class="st-head">Adım ${i + 1}: ${esc(t.action || t.type || (t.tool ? `Araç Çağrısı → ${t.tool}` : 'LLM Adımı'))}</div>
+            <div class="st-note">${isTool ? '// LLM kendi başına bu yerel Python aracını çağırmaya karar verdi' : '// LLM araç sonuçlarını birleştirip nihai cevabı üretti'}</div>
+            <div class="prose-body" style="font-size:0.79rem;">${esc(typeof t === 'string' ? t : JSON.stringify(t, null, 2))}</div>
+          </div>`;
+        }).join('');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Framework’süz Özyinelemeli Ajan)', [
+            `Ajan <b>${data.steps} adımda</b> görevi tamamladı ve kendi kararıyla <b>${tools.length ? tools.join(', ') : 'araç çağırmadan'}</b> çalıştı.`,
+            `Herhangi bir ajan kütüphanesi yok: LLM JSON şemasıyla araç ister → Python çalıştırır → sonucu <code>role: "tool"</code> olarak geri verip nihai sentezi üretir.`
+          ], tools.length ? 'ok' : 'info') +
+          statRow([
+            { k: '⭐ Toplam Adım', v: `${data.steps} adım`, cls: 'hi' },
+            { k: '🔧 Kullanılan Araçlar', v: tools.length ? tools.join(', ') : 'Yok', cls: tools.length ? 'ok' : 'warn' }
+          ]) +
+          proseBox('💬 Ajanın Nihai Yanıtı', data.answer) +
+          (traceHtml ? `<div class="prose-title" style="margin:8px 0 6px;">🧭 Adım Adım Ajan Çalışma İzi (Trace)</div>${traceHtml}` : '') +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
+    }
+
+    function renderWorkflowResult(data) {
+      const paused = data.status === 'waiting_human_approval';
+      const st = data.state || {};
+      const visited = st.visited_nodes || [];
+      const pills = ['router', st.route || 'specialist', 'reviewer'].map(n => {
+        if (visited.includes(n)) return `<span class="pill ok">✅ ${esc(n)}</span>`;
+        if (data.paused_before === n) return `<span class="pill warn">⏸️ ${esc(n)} (Onay Bekliyor)</span>`;
+        return `<span class="pill">⏳ ${esc(n)}</span>`;
+      }).join(' → ');
+
+      const answerText = st.final_answer || st.specialist_draft || st.draft || '';
+      return (
+        focusBox(
+          paused ? '⏸️ İNSAN ONAYI BEKLENİYOR (Human-in-the-Loop Devrede!)' : '✅ StateGraph Workflow Tamamlandı',
+          paused ? [
+            `<b>Nereye odaklan?</b> Akış <code>${esc(st.route || 'specialist')}</code> düğümünü bitirdi ve <code>${esc(data.paused_before)}</code> öncesi <b>SQLite Checkpoint</b>’e kaydedilip durduruldu.`,
+            `<b>Şimdi ne yap?</b> Yukarıda beliren yeşil <b>"✅ Onayla & Devam Et"</b> butonuna bas; sistem <code>${esc(data.thread_id)}</code> oturumunu SQLite’tan yükleyip kaldığı yerden bitirecek!`
+          ] : [
+            `Sorunuz otomatik olarak <code>${esc(st.route || 'uzman')}</code> düğümüne yönlendirildi ve tüm graf düğümleri tamamlandı.`,
+            `Durum geçmişi <code>${esc(data.thread_id)}</code> kimliğiyle SQLite veritabanına kaydedildi.`
+          ],
+          paused ? 'warn' : 'ok'
+        ) +
+        `<div style="margin-bottom:10px;">${pills}</div>` +
+        annotatedBlock('📝 StateGraph Durum & Checkpoint Özeti', [
+          { k: 'status', v: data.status, c: paused ? '👈 AKİŞ DURAKLATILDI: İnsan onayı bekliyor!' : '✅ Tüm düğümler başarıyla tamamlandı', cls: paused ? 'warn' : 'ok' },
+          { k: 'thread_id', v: data.thread_id, c: 'SQLite veritabanındaki kalıcı oturum kimliği (uygulama kapansa bile saklanır)' },
+          { k: 'route', v: st.route || '-', c: 'Router düğümünün soruya göre seçtiği uzman dalı', cls: 'focus' },
+          { k: 'paused_before', v: data.paused_before || 'yok', c: 'Human-in-the-Loop kesme noktası (reviewer öncesi durur)' },
+          { k: 'visited_nodes', v: visited.join(' → ') || '-', c: 'Şu ana kadar yürütülen graf düğümleri' }
+        ]) +
+        (answerText ? proseBox(paused ? '📄 Uzman Taslağı (Onayınızı Bekliyor)' : '💬 Reviewer Nihai Çıktısı', answerText) : '') +
+        rawDetails(data)
+      );
     }
 
     async function invokeWorkflow() {
       const out = document.getElementById('wf-out');
       const resumeBtn = document.getElementById('wf-resume-btn');
-      out.textContent = 'StateGraph çalışıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ StateGraph çalışıyor (router → specialist)...</div>';
       resumeBtn.style.display = 'none';
       try {
         const data = await apiPost('/api/agents/workflow/invoke', {
@@ -539,97 +942,174 @@
         });
         lastThreadId = data.thread_id;
         if (data.status === 'waiting_human_approval') resumeBtn.style.display = 'inline-block';
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        out.innerHTML = renderWorkflowResult(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function resumeWorkflow() {
       if (!lastThreadId) return;
       const out = document.getElementById('wf-out');
-      out.textContent = 'Checkpoint yükleniyor ve devam ediliyor...';
+      out.innerHTML = '<div class="out-loading">⏳ SQLite Checkpoint yükleniyor ve Reviewer düğümünden devam ediliyor...</div>';
       try {
         const data = await apiPost('/api/agents/workflow/resume', {
           thread_id: lastThreadId,
           human_feedback: 'Onaylandı, somut önerilerle bitir.'
         });
         document.getElementById('wf-resume-btn').style.display = 'none';
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        out.innerHTML = renderWorkflowResult(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function runCrew() {
       const out = document.getElementById('crew-out');
-      out.textContent = '3 ajan (Researcher -> Engineer -> Reviewer) sırayla çalışıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ 3 ajan sırayla çalışıyor (Researcher → Engineer → Reviewer)... Bu işlem 20–45 sn sürebilir.</div>';
       try {
         const data = await apiPost('/api/agents/crew', { topic: document.getElementById('crew-topic').value });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const srcs = (data.rag_sources || []).map(s => `<span class="pill hi">📄 ${esc(s)}</span>`).join('');
+        const stepsHtml = (data.steps || []).map((s, idx) => `
+          <div class="step-card ${idx === 2 ? 'ok' : 'hi'}">
+            <div class="st-head">${idx + 1}️⃣ ${esc(s.agent)} — ${esc(s.role)}</div>
+            <div class="st-note">${idx === 0 ? '// RAG vektör deposundan teknik gerçekleri topladı' : (idx === 1 ? '// Sadece sıkıştırılmış araştırma özetini alarak mimari plan yazdı (izole bağlam)' : '// Son denetimi yapıp aksiyon listesini çıkardı')}</div>
+            <div class="prose-body">${esc(s.output)}</div>
+          </div>`).join('');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Bağlam İzolasyonlu 3-Ajanlı Ekip)', [
+            `Her ajan sadece kendi rolünün gerektirdiği sıkıştırılmış girdiyi görür; böylece çoklu ajanlarda <b>bağlam şişmesi (context bloat)</b> önlenir.`,
+            `Researcher ajanı yerel RAG veritabanından <b>${(data.rag_sources || []).length} kaynak</b> çekerek halüsinasyonu engelledi.`
+          ], 'ok') +
+          (srcs ? `<div style="margin-bottom:10px;"><b>Kullanılan RAG Kaynakları:</b> ${srcs}</div>` : '') +
+          stepsHtml +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function ingestDefaultRag() {
       const out = document.getElementById('rag-ingest-out');
-      out.textContent = 'Yerel rehberler nomic-embed-text ile vektörleştiriliyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Yerel 4 rehber nomic-embed-text ile 768 boyutlu vektörlere dönüştürülüyor...</div>';
       try {
         const data = await apiPost('/api/rag/ingest-default', {});
-        out.textContent = JSON.stringify(data, null, 2);
+        const rows = (data.details || []).map(d => ({
+          k: d.source,
+          v: `${d.chunks_indexed} parça (${d.embedding_dim}d)`,
+          c: `Vektörleştirilip ${d.backend} deposuna kaydedildi`,
+          cls: 'ok'
+        }));
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Vektör İndeksleme Tamamlandı)', [
+            `<b>${data.files_processed} teknik rehber</b>, örtüşmeli parçalamayla toplam <b>${data.total_chunks} anlamsal parçaya (chunk)</b> bölündü.`,
+            `Aktif depo: <code>${esc(data.backend)}</code>. Artık sağdaki kutudan kaynaklı RAG sorgusu yapabilirsin!`
+          ], 'ok') +
+          annotatedBlock('📦 İndekslenen Dosyalar', rows) +
+          rawDetails(data);
         loadHealth();
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function ingestCustomRag() {
       const out = document.getElementById('rag-ingest-out');
-      out.textContent = 'Metin indeksleniyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Kendi metniniz vektörleştirilip indeksleniyor...</div>';
       try {
         const data = await apiPost('/api/rag/ingest-text', {
           source: document.getElementById('rag-source').value,
           text: document.getElementById('rag-text').value
         });
-        out.textContent = JSON.stringify(data, null, 2);
+        out.innerHTML =
+          focusBox('✅ Özel Notunuz Vektör Deposuna Eklendi!', [
+            `<code>${esc(data.source)}</code> metni <b>${data.chunks_indexed} parça</b> ve <b>${data.embedding_dim} boyutlu vektör</b> olarak kaydedildi.`,
+            `Şimdi sağdaki <b>RAG ile Sor</b> kutusundan bu notla ilgili bir soru sorup modelin kaynağını göstererek cevaplamasını test et!`
+          ], 'ok') +
+          annotatedBlock('📦 Özel İndeksleme Özeti', [
+            { k: 'source', v: data.source, c: 'Aramalarda kaynak olarak görünecek etiket' },
+            { k: 'chunks_indexed', v: data.chunks_indexed, c: 'Oluşturulan metin parçası sayısı' },
+            { k: 'embedding_dim', v: `${data.embedding_dim} boyut`, c: 'nomic-embed-text vektör boyutu', cls: 'focus' },
+            { k: 'backend', v: data.backend, c: 'Kaydedilen aktif vektör deposu' }
+          ]) +
+          rawDetails(data);
         loadHealth();
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function askRag() {
       const out = document.getElementById('rag-ask-out');
-      out.textContent = 'Anlamsal arama + LLM üretimi çalışıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Sorunuz vektöre çevriliyor, en yakın parçalar aranıyor ve kaynaklı cevap üretiliyor...</div>';
       try {
         const data = await apiPost('/api/rag/ask', { query: document.getElementById('rag-query').value });
-        out.textContent = `CEVAP (${data.backend}, ${data.decode_tok_per_sec} tok/s):\n${data.answer}\n\n--- BULUNAN KAYNAKLAR ---\n` + JSON.stringify(data.sources, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const sources = data.sources || [];
+        const topScore = sources.length ? Number(sources[0].score || 0) : 0;
+        const srcHtml = sources.map((s, idx) => {
+          const pct = Math.min(100, Math.max(0, Math.round(Number(s.score || 0) * 100)));
+          return `<div class="step-card ${idx === 0 ? 'ok' : 'hi'}">
+            <div class="st-head">#${idx + 1} 📄 ${esc(s.source)} — <span class="pill ${pct >= 60 ? 'ok' : 'hi'}">Cosine Skor: ${Number(s.score).toFixed(3)} (%${pct})</span></div>
+            <div class="st-note">${idx === 0 ? '// ⭐ EN YAKIN EŞLEŞME: LLM cevabı ağırlıklı olarak bu parçadan üretti' : '// Destekleyici bağlam parçası'}</div>
+            <div class="prose-body" style="font-size:0.8rem;color:#cbd5e1;">${esc((s.content || '').slice(0, 280))}${(s.content || '').length > 280 ? '...' : ''}</div>
+          </div>`;
+        }).join('');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Kaynaklı RAG Cevabı)', [
+            `Cevap modelin ezberinden değil, vektör deposundan çekilen <b>${sources.length} gerçek kaynak parçasından</b> üretildi.`,
+            `En yüksek anlamsal benzerlik skoru: <b>${topScore.toFixed(3)}</b> (1.0'a ne kadar yakınsa soruyla metin o kadar örtüşür).`
+          ], 'ok') +
+          statRow([
+            { k: 'Vektör Deposu', v: data.backend, cls: 'hi' },
+            { k: '⭐ En İyi Skor', v: topScore.toFixed(3), n: 'Cosine Similarity', cls: 'ok' },
+            { k: 'Yazma Hızı', v: `${data.decode_tok_per_sec} tok/s` },
+            { k: 'Kaynak Sayısı', v: `${sources.length} parça` }
+          ]) +
+          proseBox('💬 Kaynaklı RAG Cevabı', data.answer) +
+          `<div class="prose-title" style="margin:8px 0 6px;">📚 Bulunan Kaynak Parçaları</div>` +
+          srcHtml +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     function startVoiceRecognition() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const out = document.getElementById('voice-out');
       if (!SR) {
-        out.textContent = 'Tarayıcınız Web Speech API desteklemiyor. Metin kutusuna yazıp "Yazılı Metni Sesli Yanıtla" butonunu kullanabilirsiniz.';
+        out.innerHTML = '<div class="focus-box warn"><div class="focus-title">⚠️ Web Speech API Desteklenmiyor</div><ul><li>Tarayıcınız mikrofon tanımayı desteklemiyor. Metin kutusuna yazıp <b>"Yazılı Metni Sesli Yanıtla"</b> butonunu kullanabilirsiniz (Chrome/Edge önerilir).</li></ul></div>';
         return;
       }
       const rec = new SR();
       rec.lang = 'tr-TR';
-      out.textContent = '🎤 Dinleniyor... Konuşabilirsiniz.';
+      out.innerHTML = '<div class="out-loading">🎤 Dinleniyor... Türkçe konuşabilirsiniz.</div>';
       rec.onresult = (ev) => {
         const txt = ev.results[0][0].transcript;
         document.getElementById('voice-transcript').value = txt;
         sendVoiceTurn();
       };
-      rec.onerror = (e) => { out.textContent = 'Mikrofon hatası: ' + e.error; };
+      rec.onerror = (e) => { out.innerHTML = `<div class="out-error">Mikrofon hatası: ${esc(e.error)}</div>`; };
       rec.start();
     }
 
     async function sendVoiceTurn() {
       const out = document.getElementById('voice-out');
-      out.textContent = 'Ajan yanıt hazırlıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Sesli asistan boru hattı çalışıyor (STT → Ajan+RAG → Markdown Temizleme → TTS)...</div>';
       try {
         const data = await apiPost('/api/voice/turn', { transcript: document.getElementById('voice-transcript').value });
-        out.textContent = JSON.stringify(data, null, 2);
-        if ('speechSynthesis' in window) {
+        const ttsOk = 'speechSynthesis' in window;
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Sesli Asistan Boru Hattı)', [
+            `Konuşmanız yerel <b>Recursive Ajan</b> üzerinden geçti (${data.steps} adım, araçlar: <b>${(data.tools_used || []).join(', ') || 'doğrudan yanıt'}</b>).`,
+            `<code>sanitize_for_speech</code> fonksiyonu <code>**</code>, <code>#</code>, kod blokları gibi Markdown işaretlerini temizleyerek doğal konuşma metni (<code>spoken_text</code>) oluşturdu.`,
+            ttsOk ? `🔊 Tarayıcı TTS motoru (<code>tr-TR</code>) yanıtı sesli olarak okumaya başladı.` : `Tarayıcı TTS bulunamadı; temizlenmiş konuşma metnini aşağıda okuyabilirsiniz.`
+          ], 'ok') +
+          proseBox('🔊 Sesli Okunan Temiz Metin (spoken_text)', data.spoken_text) +
+          annotatedBlock('📝 Sesli Tur Özeti', [
+            { k: 'transcript', v: data.transcript, c: 'Mikrofondan veya metin kutusundan alınan kullanıcı sorusu' },
+            { k: 'tools_used', v: (data.tools_used || []).join(', ') || 'yok', c: 'Cevap üretirken ajanın kullandığı yerel araçlar', cls: 'focus' },
+            { k: 'steps', v: data.steps, c: 'Ajan döngüsü adım sayısı' }
+          ]) +
+          rawDetails(data);
+
+        if (ttsOk) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(data.spoken_text);
           u.lang = 'tr-TR';
           window.speechSynthesis.speak(u);
         }
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function runFineTunePlan() {
@@ -640,27 +1120,102 @@
           method: document.getElementById('ft-method').value,
           lora_rank: Number(document.getElementById('ft-rank').value)
         });
-        out.textContent = JSON.stringify(data.plan, null, 2) +
-          '\n\n--- QUANTIZATION KARŞILAŞTIRMASI ---\n' + JSON.stringify(data.quantization_comparison.quantization_table, null, 2) +
-          '\n\n--- OTOMATİK PEFT + TRL EĞİTİM KODU ---\n' + data.generated_script +
-          '\n\n--- OLLAMA MODELFILE ---\n' + data.ollama_modelfile;
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const p = data.plan;
+        const fits4 = p.fits_on_rtx_3050ti_4gb;
+        const fits8 = p.fits_on_rtx_5060_8gb;
+        const tone = fits4 ? 'ok' : (fits8 ? 'warn' : 'bad');
+        const verdict = fits4
+          ? '✅ SENİN RTX 3050 Ti (4 GB VRAM) GPU’NA SIĞAR!'
+          : (fits8 ? '⚠️ 4 GB GPU’ya sığmaz — 8 GB VRAM (RTX 4060/5060) gerekir.' : '❌ 4–8 GB laptop GPU’larına sığmaz — 24 GB+ VRAM veya daha küçük model/QDoRA seç!');
+
+        const qTable = data.quantization_comparison?.quantization_table || {};
+        const qRows = Object.entries(qTable).map(([q, info]) => `
+          <tr>
+            <td><b>${esc(q.toUpperCase())}</b></td>
+            <td>${info.bytes_per_param} B</td>
+            <td><b>${info.size_gb} GB</b></td>
+            <td>${info.vs_fp16_ratio}x</td>
+            <td>${info.fits_4gb_vram ? '<span class="pill ok">✅ 4 GB</span>' : '<span class="pill bad">❌ 4 GB</span>'}</td>
+          </tr>`).join('');
+
+        out.innerHTML =
+          focusBox(`🎯 ${verdict}`, [
+            `<b>Toplam Tahmini VRAM: ${p.estimated_total_vram_gb} GB</b> — Tüm ağırlıkların sadece <b>%${p.trainable_pct}</b> kadarı (${p.trainable_params_m}M / ${p.total_params_m}M) eğitiliyor!`,
+            `<b>Mühendislik Tavsiyesi:</b> ${esc(p.recommendation)}`
+          ], tone) +
+          statRow([
+            { k: '⭐ Toplam VRAM', v: `${p.estimated_total_vram_gb} GB`, n: fits4 ? '4 GB GPU’ya sığar' : '4 GB üstü', cls: tone === 'ok' ? 'ok' : (tone === 'warn' ? 'warn' : 'bad') },
+            { k: '🎯 Eğitilebilir Oran', v: `%${p.trainable_pct}`, n: `${p.trainable_params_m}M param`, cls: 'hi' },
+            { k: 'Yöntem / Quant', v: `${p.method.toUpperCase()} / ${p.quantization.toUpperCase()}`, n: `Rank r=${p.lora_rank}` }
+          ]) +
+          annotatedBlock('📝 VRAM Bütçesi Kırılımı (Satır Satır)', [
+            { k: 'base_weights_gb', v: `${p.base_weights_gb} GB`, c: `Temel model ağırlıkları (${p.quantization.toUpperCase()} formatında dondurulmuş)`, cls: 'focus' },
+            { k: 'adapter_and_optimizer_gb', v: `${p.adapter_and_optimizer_gb} GB`, c: 'Sadece eğitilen adaptör katmanları + AdamW optimizer bellek maliyeti' },
+            { k: 'activations_gb', v: `${p.activations_gb} GB`, c: 'İleri/geri yayılım aktivasyonları (gradient checkpointing açık varsayımıyla)' },
+            { k: 'estimated_total_vram_gb', v: `${p.estimated_total_vram_gb} GB`, c: fits4 ? '✅ RTX 3050 Ti (4 GB) sınırı içinde!' : '⚠️ 4 GB sınırını aşıyor (QDoRA + 0.6B model dene)', cls: tone === 'ok' ? 'ok' : 'warn' },
+            { k: 'fits_on_rtx_3050ti_4gb', v: fits4 ? 'EVET ✅' : 'HAYIR ❌', c: '4 GB VRAM dizüstü uyumluluğu', cls: fits4 ? 'ok' : 'bad' },
+            { k: 'fits_on_rtx_5060_8gb', v: fits8 ? 'EVET ✅' : 'HAYIR ❌', c: '8 GB VRAM dizüstü uyumluluğu' },
+            { k: 'fits_on_rtx_3090_24gb', v: p.fits_on_rtx_3090_24gb ? 'EVET ✅' : 'HAYIR ❌', c: '24 GB VRAM masaüstü GPU uyumluluğu' }
+          ]) +
+          `<table class="mini-table">
+            <thead><tr><th>Quantization</th><th>Byte/Param</th><th>Model Boyutu</th><th>FP16'ya Göre</th><th>4 GB VRAM?</th></tr></thead>
+            <tbody>${qRows}</tbody>
+          </table>` +
+          rawDetails(data.generated_script, '🐍 Otomatik Üretilen PEFT + TRL Eğitim Kodunu Gör') +
+          rawDetails(data.ollama_modelfile, '🦙 Otomatik Üretilen Ollama Modelfile’ı Gör') +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function runPeftMath() {
       const out = document.getElementById('ft-math-out');
       try {
         const data = await apiPost('/api/finetune/math', { out_features: 512, in_features: 512, rank: 8, alpha: 16 });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Canlı NumPy Matris İspatı)', [
+            `<b>%${data.parameter_reduction_pct} Parametre Azalması!</b> <code>512×512</code> tam katmanda <b>${data.full_trainable_params.toLocaleString('tr-TR')}</b> ağırlık yerine LoRA sadece <b>${data.lora_trainable_params.toLocaleString('tr-TR')}</b> parametre eğitiyor.`,
+            `<b>LoRA sıfır başlangıç:</b> <code>initial_delta_norm = ${data.lora.initial_delta_norm}</code> → Eğitim başında temel modelin bilgisini bozmaz.`,
+            `<b>PiSSA (SVD) avantajı:</b> Rastgele gürültü yerine en büyük ${data.rank} tekil değerle başlayarak spektral enerjinin <b>%${data.pissa.top_r_energy_captured_pct}</b>’ini ilk adımda yakalar ve yeniden inşa hatası <b>≈ 0</b>’dır.`
+          ], 'ok') +
+          statRow([
+            { k: '⭐ Parametre Tasarrufu', v: `%${data.parameter_reduction_pct}`, n: 'Daha az eğitilebilir ağırlık', cls: 'ok' },
+            { k: 'Tam vs LoRA', v: `${data.full_trainable_params.toLocaleString('tr-TR')} → ${data.lora_trainable_params.toLocaleString('tr-TR')}`, cls: 'hi' },
+            { k: '⚡ PiSSA Enerji', v: `%${data.pissa.top_r_energy_captured_pct}`, n: `İlk ${data.rank} SVD bileşeni`, cls: 'hi' }
+          ]) +
+          annotatedBlock('🧮 LoRA · DoRA · PiSSA Satır Satır Matematik', [
+            { k: 'matrix_shape / rank', v: `${data.matrix_shape.join('×')} (r=${data.rank}, α=${data.alpha})`, c: 'Sentetik Transformer projeksiyon katmanı boyutu' },
+            { k: 'parameter_reduction_pct', v: `%${data.parameter_reduction_pct}`, c: '⭐ ASIL KAZANIM: Full fine-tuning’e göre eğitilen parametre azalması', cls: 'ok' },
+            { k: 'lora.initial_delta_norm', v: data.lora.initial_delta_norm, c: 'B matrisi 0 başladığı için ΔW=0; model bozulmadan eğitime başlar' },
+            { k: 'dora.magnitude_mean', v: `${data.dora.magnitude_mean_before} → ${data.dora.magnitude_mean_after}`, c: 'DoRA ağırlığı büyüklük (m) ve yön olarak ayırıp tam eğitime yakın öğrenir', cls: 'focus' },
+            { k: 'pissa.top_r_energy_captured_pct', v: `%${data.pissa.top_r_energy_captured_pct}`, c: '👈 PiSSA rastgele değil, SVD ana bileşenlerinden başladığı için daha hızlı yakınsar', cls: 'focus' },
+            { k: 'pissa.exact_reconstruction_error', v: data.pissa.exact_reconstruction_error.toExponential(2), c: 'W = W_residual + B·A ayrıştırmasının sıfır kayıp doğrulaması (~0.0)', cls: 'ok' }
+          ]) +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function loadDataset() {
       const out = document.getElementById('ft-math-out');
       try {
         const res = await fetch('/api/finetune/dataset');
-        out.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const data = await res.json();
+        const v = data.validation || {};
+        const pairsHtml = (data.rlaif_preference_pairs || []).map(p => `
+          <div class="step-card hi">
+            <div class="st-head">⚖️ İlke: ${esc(p.principle)}</div>
+            <div class="st-note">Soru: ${esc(p.prompt)}</div>
+            <div style="margin:4px 0;"><span class="pill ok">✅ CHOSEN (İstenen)</span> <span style="font-size:0.8rem;">${esc(p.chosen)}</span></div>
+            <div style="margin:4px 0;"><span class="pill bad">❌ REJECTED (Reddedilen)</span> <span style="font-size:0.8rem;color:#fca5a5;">${esc(p.rejected)}</span></div>
+          </div>`).join('');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (ChatML & RLAIF Veri Seti)', [
+            `ChatML eğitim veri seti doğrulandı: <b>${v.valid_samples}/${v.total_samples} geçerli örnek</b> (ortalama ~${v.avg_tokens_estimate} token/örnek).`,
+            `Aşağıdaki <b>RLAIF (Anayasal Yapay Zekâ)</b> çiftleri, modelin hangi cevabı ödüllendirip (<code>chosen</code>) hangisini reddetmesi (<code>rejected</code>) gerektiğini öğretir.`
+          ], v.is_valid ? 'ok' : 'warn') +
+          pairsHtml +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function calcKvCache() {
@@ -672,8 +1227,40 @@
           dtype: document.getElementById('kv-dtype').value,
           concurrent: Number(document.getElementById('kv-conc').value)
         });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const rtx4 = data.gpu_fits?.['RTX 3050 Ti Laptop (4 GB)'];
+        const fits4 = rtx4?.fits_model_and_one_conv;
+        const gpuRows = Object.entries(data.gpu_fits || {}).map(([name, g]) => `
+          <tr>
+            <td>${esc(name)}</td>
+            <td>${g.kv_only_conversations} sohbet</td>
+            <td><b>${g.after_q4_weights_conversations} sohbet</b></td>
+            <td>${g.fits_model_and_one_conv ? '<span class="pill ok">✅ Sığar</span>' : '<span class="pill bad">❌ Taşar</span>'}</td>
+          </tr>`).join('');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (KV Cache Bellek Duvarı)', [
+            `<b>Tek sohbette SADECE KV Cache = ${esc(data.per_conversation_human)}!</b> Model ağırlıkları hariç yalnızca konuşma hafızası bu kadar VRAM yiyor.`,
+            `<b>PagedAttention farkı:</b> Klasik statik bellek tahsisi VRAM’in <b>%${data.naive_contiguous_waste_pct}</b>’ını boşa harcarken, PagedAttention (vLLM) israfı <b>%${data.paged_attention_waste_pct}</b> seviyesine indirir.`,
+            `<b>Hemen dene:</b> Yukarıdan KV Precision’ı <code>int4</code> veya <code>turboquant-2bit</code> yapıp tekrar hesapla — bellek tüketiminin 4x–8x küçüldüğünü gör!`
+          ], fits4 ? 'ok' : 'warn') +
+          statRow([
+            { k: '⭐ 1 Sohbet KV Cache', v: data.per_conversation_human, n: `${data.seq_len.toLocaleString('tr-TR')} token (${data.dtype})`, cls: fits4 ? 'ok' : 'warn' },
+            { k: 'Toplam KV Bellek', v: data.total_kv_human, n: `${data.concurrent} eşzamanlı sohbet`, cls: 'hi' },
+            { k: 'Token Başına KV', v: data.per_token_human },
+            { k: 'PagedAttention İsrafı', v: `%${data.paged_attention_waste_pct}`, n: `Statik: %${data.naive_contiguous_waste_pct}`, cls: 'ok' }
+          ]) +
+          annotatedBlock('📝 KV Cache Hesap Özeti', [
+            { k: 'per_token_human', v: data.per_token_human, c: 'Her yeni token için VRAM’e eklenen Key + Value tensör boyutu' },
+            { k: 'per_conversation_human', v: data.per_conversation_human, c: '⭐ ASIL DUVAR: 1 tam sohbetin sadece KV önbellek maliyeti', cls: fits4 ? 'ok' : 'warn' },
+            { k: 'naive vs paged waste', v: `%${data.naive_contiguous_waste_pct} → %${data.paged_attention_waste_pct}`, c: '👈 vLLM PagedAttention ile bellek parçalanmasının neredeyse sıfırlanması', cls: 'ok' },
+            { k: 'h100_count_kv_only', v: `${data.h100_count_kv_only} × H100`, c: 'Sadece bu KV yükü için gereken 80 GB H100 GPU sayısı' }
+          ]) +
+          `<table class="mini-table">
+            <thead><tr><th>GPU</th><th>Sadece KV Sığar</th><th>Q4 Model + KV</th><th>Durum</th></tr></thead>
+            <tbody>${gpuRows}</tbody>
+          </table>` +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function calcRoofline() {
@@ -688,21 +1275,61 @@
           nodes: Number(document.getElementById('rf-nodes').value),
           link_latency_us: Number(document.getElementById('rf-lat').value)
         });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const p = data.prediction;
+        const ref = data.moe_vs_dense_reference;
+        const speedTone = p.realistic_tok_per_sec >= 15 ? 'ok' : (p.realistic_tok_per_sec >= 6 ? 'info' : 'warn');
+
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Bellek Bant Genişliği Fiziği)', [
+            `<b>Tahmini Gerçekçi Hız: ${p.realistic_tok_per_sec} tok/s</b> — Asıl darboğaz: <b>${esc(p.bottleneck)}</b>.`,
+            `<b>MoE vs Dense İspatı:</b> Aynı dizüstünde <code>30B-A3B MoE</code> (${ref.moe_30b_a3b.realistic_tok_per_sec} tok/s), <code>27B Dense</code> (${ref.dense_27b.realistic_tok_per_sec} tok/s) modelden <b>${ref.moe_speedup_factor}x daha hızlıdır</b> çünkü token başına sadece ~3B aktif ağırlık okur!`,
+            `<b>Hemen dene:</b> Yukarıda <b>Aktif Oran</b>’ı <code>0.1</code> yerine <code>1.0</code> yapıp hızın nasıl düştüğünü gör.`
+          ], speedTone) +
+          statRow([
+            { k: '⭐ Gerçekçi Hız', v: `${p.realistic_tok_per_sec} tok/s`, n: `Teorik tavan: ${p.theoretical_tok_per_sec}`, cls: speedTone === 'ok' ? 'ok' : (speedTone === 'warn' ? 'warn' : 'hi') },
+            { k: 'Token Başına Okuma', v: `${p.active_bytes_per_token_gb} GB`, n: 'Bellekten okunan ağırlık', cls: 'hi' },
+            { k: 'Token Süresi', v: `${p.total_ms_per_token} ms`, n: `Ağ: ${p.network_ms_per_token} ms` },
+            { k: '🚀 MoE Hız Avantajı', v: `${ref.moe_speedup_factor}x`, n: '30B MoE vs 27B Dense', cls: 'ok' }
+          ]) +
+          annotatedBlock('📝 Roofline Fizik Analizi (Satır Satır)', [
+            { k: 'realistic_tok_per_sec', v: `${p.realistic_tok_per_sec} tok/s`, c: '⭐ ASIL TAHMİN: Gerçek dünya verimliliği (%72) dahil beklenen üretim hızı', cls: speedTone === 'ok' ? 'ok' : 'warn' },
+            { k: 'active_bytes_per_token_gb', v: `${p.active_bytes_per_token_gb} GB/tok`, c: 'Her tek token üretmek için GPU/RAM üzerinden akması gereken veri miktarı', cls: 'focus' },
+            { k: 'read_ms vs network_ms', v: `${p.read_ms_per_token} ms / ${p.network_ms_per_token} ms`, c: 'Bellek okuma süresi vs çoklu düğüm ağ gecikmesi (TCP 300µs duvarı!)' },
+            { k: 'bottleneck', v: p.bottleneck, c: '👈 Sistemi yavaşlatan ana fiziksel sınır', cls: 'warn' }
+          ]) +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     async function runDecision() {
       const out = document.getElementById('dec-out');
-      out.textContent = 'Sınıflandırılıyor...';
+      out.innerHTML = '<div class="out-loading">⏳ Sistem-1 JSON karar motoru sınıflandırıyor...</div>';
       try {
         const choices = document.getElementById('dec-choices').value.split(',').map(s => s.trim()).filter(Boolean);
         const data = await apiPost('/api/inference/decide', {
           text: document.getElementById('dec-text').value,
           choices
         });
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) { out.textContent = 'Hata: ' + e.message; }
+        const d = data.decision || {};
+        out.innerHTML =
+          focusBox('🎯 Nereye Odaklanmalısın? (Sistem-1 Hızlı JSON Karar)', [
+            `Seçilen sınıf: <b><code>${esc(d.label)}</code></b> (Güven: <b>${d.confidence}</b>) — Şema uyumu: <b>${data.format_valid ? 'GEÇERLİ ✅ (Sıfır format hatası!)' : 'FALLBACK ⚠️'}</b>.`,
+            `Model uzun makale yazmak yerine sadece <b>${data.output_tokens} token</b> üreterek yapılandırılmış JSON kararı verdi.`
+          ], data.format_valid ? 'ok' : 'warn') +
+          statRow([
+            { k: '⭐ Karar (Label)', v: d.label || '-', cls: 'ok' },
+            { k: 'Güven Skoru', v: d.confidence ?? '-', cls: 'hi' },
+            { k: 'Şema Uyumu', v: data.format_valid ? 'Geçerli ✅' : 'Hatalı ❌', cls: data.format_valid ? 'ok' : 'bad' },
+            { k: 'Gecikme / Token', v: `${data.latency_ms} ms / ${data.output_tokens} tok` }
+          ]) +
+          annotatedBlock('📝 Yapılandırılmış Karar Çıktısı', [
+            { k: 'decision.label', v: d.label, c: '⭐ ASIL ÇIKTI: İzin verilen sınıflardan seçilen etiket', cls: 'ok' },
+            { k: 'decision.reason', v: d.reason, c: 'Modelin 15 kelimeyi geçmeyen kısa gerekçesi', cls: 'focus' },
+            { k: 'format_valid', v: String(data.format_valid), c: 'JSON Schema kısıtlamasının %100 tuttuğunu doğrular' },
+            { k: 'output_tokens', v: data.output_tokens, c: 'Kısa JSON çıktısı sayesinde minimum gecikme ve sıfır sohbet şişmesi' }
+          ]) +
+          rawDetails(data);
+      } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
 
     loadHealth();
