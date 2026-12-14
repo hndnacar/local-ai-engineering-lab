@@ -66,6 +66,9 @@ class FineTunePlan:
         }
 
 
+VALID_METHODS = {"full", "lora", "qlora", "dora", "qdora", "pissa"}
+
+
 def plan_finetuning(
     model_id: str = "Qwen/Qwen3-0.6B",
     method: MethodType = "qdora",
@@ -77,6 +80,10 @@ def plan_finetuning(
     """Estimate trainable parameters and VRAM budget for a fine-tuning run."""
     if model_id not in BASE_MODELS:
         raise ValueError(f"Unknown model_id '{model_id}'. Choose from {sorted(BASE_MODELS)}")
+    if method not in VALID_METHODS:
+        raise ValueError(f"Unknown method '{method}'. Choose from {sorted(VALID_METHODS)}")
+    if lora_rank <= 0 or seq_len <= 0 or batch_size <= 0:
+        raise ValueError("lora_rank, seq_len, and batch_size must be positive integers.")
 
     spec = BASE_MODELS[model_id]
     total_params = spec["params_b"] * 1e9
@@ -163,6 +170,53 @@ def generate_training_script(
     dataset_path: str = "data/finetune/ai_engineer_dataset.jsonl",
 ) -> str:
     """Generate a ready-to-run HuggingFace PEFT + TRL SFTTrainer script."""
+    if method not in VALID_METHODS:
+        raise ValueError(f"Unknown method '{method}'. Choose from {sorted(VALID_METHODS)}")
+
+    if method == "full":
+        return f'''"""Auto-generated HuggingFace TRL Full Fine-Tuning Script (BF16)."""
+import torch
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from trl import SFTConfig, SFTTrainer
+
+MODEL_ID = "{model_id}"
+DATASET_PATH = "{dataset_path}"
+OUTPUT_DIR = "./outputs/full_{model_id.split('/')[-1].lower()}"
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+if tokenizer.pad_token is None:
+    tokenizer.pad_token = tokenizer.eos_token
+
+model = AutoModelForCausalLM.from_pretrained(
+    MODEL_ID,
+    device_map="auto",
+    torch_dtype=torch.bfloat16,
+)
+
+dataset = load_dataset("json", data_files=DATASET_PATH, split="train")
+
+trainer = SFTTrainer(
+    model=model,
+    train_dataset=dataset,
+    args=SFTConfig(
+        output_dir=OUTPUT_DIR,
+        per_device_train_batch_size=1,
+        gradient_accumulation_steps=4,
+        gradient_checkpointing=True,
+        num_train_epochs=3,
+        learning_rate=2e-5,
+        bf16=True,
+        logging_steps=5,
+        save_strategy="epoch",
+    ),
+)
+
+trainer.train()
+trainer.save_model(OUTPUT_DIR)
+print(f"Full model saved to {{OUTPUT_DIR}}")
+'''
+
     use_4bit = method in {"qlora", "qdora"}
     use_dora = method in {"dora", "qdora"}
     init_weights = "'pissa'" if method == "pissa" else "True"
@@ -219,6 +273,7 @@ trainer = SFTTrainer(
         gradient_checkpointing=True,
         num_train_epochs=3,
         learning_rate=2e-4,
+        bf16=True,
         logging_steps=5,
         save_strategy="epoch",
     ),

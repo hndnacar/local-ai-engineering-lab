@@ -1,4 +1,4 @@
-# LLaMA-Factory Production Config — Tuned for 4 GB VRAM Laptop GPU (RTX 3050 Ti)
+# LLaMA-Factory Production Config — Tuned for 4 GB VRAM Laptop GPU (RTX 3050 Ti / Ampere)
 # Based on all-about-ai/fine-tuning/08-llamafactory
 
 ### Model
@@ -16,21 +16,21 @@ lora_alpha: 32
 lora_dropout: 0.05
 lora_target: q_proj,k_proj,v_proj,o_proj
 
-### Dataset
+### Dataset (registered in data/finetune/dataset_info.json)
 dataset_dir: data/finetune
 dataset: ai_engineer_dataset
-template: qwen
+template: qwen3
 cutoff_len: 1024
 
 ### Training Hyperparameters (Low-VRAM Safe)
 output_dir: outputs/qwen3-0.6b-qdora
 per_device_train_batch_size: 1
-gradient_accumulation_steps: 8
+gradient_accumulation_steps: 4
 gradient_checkpointing: true
 learning_rate: 2.0e-4
 num_train_epochs: 3.0
 lr_scheduler_type: cosine
 warmup_ratio: 0.1
-fp16: true
-logging_steps: 5
-save_steps: 50
+bf16: true
+logging_steps: 2
+save_steps: 20

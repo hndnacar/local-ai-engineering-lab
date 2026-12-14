@@ -98,14 +98,18 @@ def predict_decode_speed(
             f"each node reads sequentially plus {nodes - 1} network hops per token."
         )
     elif mode == "tensor":
-        # All N nodes read 1/N concurrently, but pay ~2 collective round trips per layer.
+        # All N nodes read 1/N concurrently; multi-node incurs ~2 collective round trips per layer.
         read_sec = (active_bytes / nodes) / vram_bps
-        collectives = 2 * layers
+        collectives = (2 * layers) if nodes > 1 else 0
         net_sec = collectives * (link_latency_us * 1e-6)
-        bottleneck = "Network collective latency (TCP wall)" if net_sec > read_sec else "Sharded VRAM bandwidth"
+        bottleneck = (
+            "Network collective latency (TCP wall)"
+            if net_sec > read_sec
+            else ("Single-node VRAM bandwidth" if nodes == 1 else "Sharded VRAM bandwidth")
+        )
         explanation = (
             f"Tensor parallel across {nodes} nodes divides read by {nodes}x, "
-            f"but incurs {collectives} collective round-trips/token ({net_sec * 1e3:.2f} ms)."
+            f"with {collectives} collective round-trips/token ({net_sec * 1e3:.2f} ms)."
         )
     else:
         raise ValueError(f"Unknown mode: {mode}")

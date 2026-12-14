@@ -64,6 +64,8 @@ class DecisionEngine:
 
         try:
             parsed = json.loads(result.content)
+            if not isinstance(parsed, dict):
+                raise json.JSONDecodeError("Expected JSON object", result.content, 0)
             valid_label = parsed.get("label") in choices
         except json.JSONDecodeError:
             parsed = {"label": choices[0], "confidence": 0.0, "reason": "JSON parse fallback"}

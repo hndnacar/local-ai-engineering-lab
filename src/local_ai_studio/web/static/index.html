@@ -400,12 +400,13 @@
           <div class="ann-block">
             <div class="ann-head">8 Mühendislik Sütunu ve Sekme Rehberi</div>
             <div class="ann-row"><div class="ann-kv"><span class="ann-k">1. LLM Temelleri</span></div><div class="ann-c">// Saf HTTP Ollama Client, Streaming, Stateless vs Stateful Kanıtı</div></div>
-            <div class="ann-row"><div class="ann-kv"><span class="ann-k">2. Ajanlar & Graf</span></div><div class="ann-c">// Sıfırdan Recursive Agent, StateGraph (SQLite HITL) ve 3-Ajanlı Crew</div></div>
-            <div class="ann-row"><div class="ann-kv"><span class="ann-k">3. RAG & Vektör</span></div><div class="ann-c">// nomic-embed-text (768d) + Qdrant / Local Cosine kaynaklı arama</div></div>
-            <div class="ann-row"><div class="ann-kv"><span class="ann-k">4. Sesli Asistan</span></div><div class="ann-c">// Web Speech Mikrofon (STT) → Ajan+RAG → Markdown Temizleme → TTS</div></div>
-            <div class="ann-row"><div class="ann-kv"><span class="ann-k">5. Fine-Tuning Lab</span></div><div class="ann-c">// LoRA/DoRA/QDoRA/PiSSA VRAM Planlayıcı, NumPy SVD Matematiği & Kod</div></div>
-            <div class="ann-row"><div class="ann-kv"><span class="ann-k">6. Inference Fiziği</span></div><div class="ann-c">// KV Cache Duvarı, Roofline Bant Genişliği (MoE vs Dense), Sistem-1 JSON</div></div>
-            <div class="ann-row"><div class="ann-kv"><span class="ann-k">7. Altyapı & CI</span></div><div class="ann-c">// Docker Qdrant, WSL2 + Tailscale + tmux, OpenAPI /docs, Pytest CI</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">2. Recursive Ajan</span></div><div class="ann-c">// Framework'süz özyinelemeli araç çağırma döngüsü + 5 gerçek araç</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">3. StateGraph & Crew</span></div><div class="ann-c">// SQLite Checkpoint + Human-in-the-Loop ve 3-Ajanlı Ekip</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">4. RAG & Vektör</span></div><div class="ann-c">// nomic-embed-text (768d) + Qdrant / Local Cosine kaynaklı arama</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">5. Sesli Asistan</span></div><div class="ann-c">// Web Speech Mikrofon (STT) → Ajan+RAG → Markdown Temizleme → TTS</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">6. Fine-Tuning Lab</span></div><div class="ann-c">// LoRA/DoRA/QDoRA/PiSSA VRAM Planlayıcı, NumPy SVD Matematiği & Kod</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">7. Inference Fiziği</span></div><div class="ann-c">// KV Cache Duvarı, Roofline Bant Genişliği (MoE vs Dense), Sistem-1 JSON</div></div>
+            <div class="ann-row"><div class="ann-kv"><span class="ann-k">8. Uzak Sunucu & CI</span></div><div class="ann-c">// Docker Qdrant/App, WSL2 + Tailscale + tmux, OpenAPI /docs, Pytest+Ruff CI</div></div>
           </div>
           <div class="prose-box" style="margin-bottom:0;">
             <div class="prose-title">💡 Hızlı Başlangıç İpucu</div>
@@ -466,6 +467,10 @@
           <label>Soru</label>
           <input id="wf-question" value="32K bağlamda KV Cache neden VRAM'i patlatır?" />
           <label><input type="checkbox" id="wf-hitl" checked style="width:auto;margin-right:6px;">Human-in-the-Loop (Reviewer öncesi insan onayı iste)</label>
+          <div id="wf-feedback-wrap" style="display:none;margin-top:6px;">
+            <label>İnsan Onay Notu (Reviewer'a İletilecek Geri Bildirim)</label>
+            <input id="wf-feedback" value="Onaylandı, somut sayısal önerilerle bitir." />
+          </div>
           <div class="row">
             <button class="primary" onclick="invokeWorkflow()">Workflow Başlat</button>
             <button class="secondary" id="wf-resume-btn" onclick="resumeWorkflow()" style="display:none;border-color:var(--green);color:var(--green);">✅ Onayla & Devam Et</button>
@@ -493,7 +498,7 @@
         <div class="card">
           <h2>📥 Bilgi Bankasını İndeksle (Embeddings)</h2>
           <p class="desc"><code>nomic-embed-text</code> ile yerel 768-boyutlu vektörler üretir. Qdrant açıksa Qdrant'a, değilse yerel Cosine vektör deposuna kaydeder.</p>
-          <button class="primary" onclick="ingestDefaultRag()">Varsayılan 4 Rehberi İndeksle</button>
+          <button class="primary" onclick="ingestDefaultRag()">Varsayılan 5 Rehberi İndeksle</button>
           <label>Veya Kendi Notunuzu Ekleyin</label>
           <input id="rag-source" value="benim_notum.md" />
           <textarea id="rag-text" placeholder="Örn: Ekibimizin haftalık teknik toplantıları her Salı saat 10:00'da yapılır."></textarea>
@@ -703,7 +708,9 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { detail: text || `HTTP ${res.status}` }; }
       if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
       return data;
     }
@@ -722,10 +729,11 @@
           <span class="badge ${data.rag.qdrant_available ? 'ok' : 'warn'}">RAG: ${esc(data.rag.active_backend)}</span>
         `;
 
+        const ragPoints = data.rag.active_backend === 'qdrant' ? data.rag.qdrant_points : data.rag.local_points;
         document.getElementById('hw-kpis').innerHTML = `
           <div class="kpi"><div class="k">GPU & VRAM</div><div class="v">${esc(gpuName)}</div></div>
           <div class="kpi"><div class="k">Yerel Ollama Modelleri</div><div class="v">${esc(ollama.models.map(m => m.name).join(', ') || 'Yok')}</div></div>
-          <div class="kpi"><div class="k">Vektör Deposu</div><div class="v">${esc(data.rag.active_backend)} (${data.rag.local_points} parça)</div></div>
+          <div class="kpi"><div class="k">Vektör Deposu</div><div class="v">${esc(data.rag.active_backend)} (${ragPoints} parça)</div></div>
           <div class="kpi"><div class="k">Python / İşletim Sistemi</div><div class="v">${esc(hw.python)} / ${esc(hw.os)}</div></div>
         `;
 
@@ -818,6 +826,7 @@
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt })
           });
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
           const reader = res.body.getReader();
           const dec = new TextDecoder();
           while (true) {
@@ -881,7 +890,7 @@
 
         out.innerHTML =
           focusBox('🎯 Nereye Odaklanmalısın? (Framework’süz Özyinelemeli Ajan)', [
-            `Ajan <b>${data.steps} adımda</b> görevi tamamladı ve kendi kararıyla <b>${tools.length ? tools.join(', ') : 'araç çağırmadan'}</b> çalıştı.`,
+            `Ajan <b>${data.steps} adımda</b> görevi tamamladı ve kendi kararıyla <b>${tools.length ? esc(tools.join(', ')) : 'araç çağırmadan'}</b> çalıştı.`,
             `Herhangi bir ajan kütüphanesi yok: LLM JSON şemasıyla araç ister → Python çalıştırır → sonucu <code>role: "tool"</code> olarak geri verip nihai sentezi üretir.`
           ], tools.length ? 'ok' : 'info') +
           statRow([
@@ -904,7 +913,7 @@
         return `<span class="pill">⏳ ${esc(n)}</span>`;
       }).join(' → ');
 
-      const answerText = st.final_answer || st.specialist_draft || st.draft || '';
+      const answerText = st.final_answer || st.draft_context || st.specialist_draft || st.draft || '';
       return (
         focusBox(
           paused ? '⏸️ İNSAN ONAYI BEKLENİYOR (Human-in-the-Loop Devrede!)' : '✅ StateGraph Workflow Tamamlandı',
@@ -933,15 +942,20 @@
     async function invokeWorkflow() {
       const out = document.getElementById('wf-out');
       const resumeBtn = document.getElementById('wf-resume-btn');
+      const fbWrap = document.getElementById('wf-feedback-wrap');
       out.innerHTML = '<div class="out-loading">⏳ StateGraph çalışıyor (router → specialist)...</div>';
       resumeBtn.style.display = 'none';
+      fbWrap.style.display = 'none';
       try {
         const data = await apiPost('/api/agents/workflow/invoke', {
           question: document.getElementById('wf-question').value,
           require_human_approval: document.getElementById('wf-hitl').checked
         });
         lastThreadId = data.thread_id;
-        if (data.status === 'waiting_human_approval') resumeBtn.style.display = 'inline-block';
+        if (data.status === 'waiting_human_approval') {
+          resumeBtn.style.display = 'inline-block';
+          fbWrap.style.display = 'block';
+        }
         out.innerHTML = renderWorkflowResult(data);
       } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
@@ -951,11 +965,13 @@
       const out = document.getElementById('wf-out');
       out.innerHTML = '<div class="out-loading">⏳ SQLite Checkpoint yükleniyor ve Reviewer düğümünden devam ediliyor...</div>';
       try {
+        const feedback = (document.getElementById('wf-feedback').value || '').trim() || 'Onaylandı, somut önerilerle bitir.';
         const data = await apiPost('/api/agents/workflow/resume', {
           thread_id: lastThreadId,
-          human_feedback: 'Onaylandı, somut önerilerle bitir.'
+          human_feedback: feedback
         });
         document.getElementById('wf-resume-btn').style.display = 'none';
+        document.getElementById('wf-feedback-wrap').style.display = 'none';
         out.innerHTML = renderWorkflowResult(data);
       } catch (e) { out.innerHTML = `<div class="out-error">Hata: ${esc(e.message)}</div>`; }
     }
@@ -1091,7 +1107,7 @@
         const ttsOk = 'speechSynthesis' in window;
         out.innerHTML =
           focusBox('🎯 Nereye Odaklanmalısın? (Sesli Asistan Boru Hattı)', [
-            `Konuşmanız yerel <b>Recursive Ajan</b> üzerinden geçti (${data.steps} adım, araçlar: <b>${(data.tools_used || []).join(', ') || 'doğrudan yanıt'}</b>).`,
+            `Konuşmanız yerel <b>Recursive Ajan</b> üzerinden geçti (${data.steps} adım, araçlar: <b>${esc((data.tools_used || []).join(', ')) || 'doğrudan yanıt'}</b>).`,
             `<code>sanitize_for_speech</code> fonksiyonu <code>**</code>, <code>#</code>, kod blokları gibi Markdown işaretlerini temizleyerek doğal konuşma metni (<code>spoken_text</code>) oluşturdu.`,
             ttsOk ? `🔊 Tarayıcı TTS motoru (<code>tr-TR</code>) yanıtı sesli olarak okumaya başladı.` : `Tarayıcı TTS bulunamadı; temizlenmiş konuşma metnini aşağıda okuyabilirsiniz.`
           ], 'ok') +
@@ -1313,7 +1329,7 @@
         const d = data.decision || {};
         out.innerHTML =
           focusBox('🎯 Nereye Odaklanmalısın? (Sistem-1 Hızlı JSON Karar)', [
-            `Seçilen sınıf: <b><code>${esc(d.label)}</code></b> (Güven: <b>${d.confidence}</b>) — Şema uyumu: <b>${data.format_valid ? 'GEÇERLİ ✅ (Sıfır format hatası!)' : 'FALLBACK ⚠️'}</b>.`,
+            `Seçilen sınıf: <b><code>${esc(d.label)}</code></b> (Güven: <b>${esc(d.confidence)}</b>) — Şema uyumu: <b>${data.format_valid ? 'GEÇERLİ ✅ (Sıfır format hatası!)' : 'FALLBACK ⚠️'}</b>.`,
             `Model uzun makale yazmak yerine sadece <b>${data.output_tokens} token</b> üreterek yapılandırılmış JSON kararı verdi.`
           ], data.format_valid ? 'ok' : 'warn') +
           statRow([

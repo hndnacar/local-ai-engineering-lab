@@ -33,12 +33,19 @@ def validate_chatml_jsonl(path: Path) -> Dict[str, Any]:
             errors.append(f"Line {line_no}: invalid JSON ({exc})")
             continue
 
+        if not isinstance(obj, dict):
+            errors.append(f"Line {line_no}: root JSON value must be an object")
+            continue
+
         msgs = obj.get("messages")
         if not isinstance(msgs, list) or len(msgs) < 2:
             errors.append(f"Line {line_no}: 'messages' must be a list with >= 2 turns")
             continue
+        if not all(isinstance(m, dict) for m in msgs):
+            errors.append(f"Line {line_no}: every item in 'messages' must be an object")
+            continue
 
-        roles = [m.get("role") for m in msgs if isinstance(m, dict)]
+        roles = [m.get("role") for m in msgs]
         if "user" not in roles or "assistant" not in roles:
             errors.append(f"Line {line_no}: must include both 'user' and 'assistant' roles")
             continue
@@ -96,11 +103,18 @@ def build_rlaif_preference_examples() -> List[Dict[str, Any]]:
 def load_sample_dataset(path: Path | None = None) -> Dict[str, Any]:
     target = path or (FINETUNE_DATA_DIR / "ai_engineer_dataset.jsonl")
     validation = validate_chatml_jsonl(target)
-    preview = [
-        json.loads(line)
-        for line in target.read_text(encoding="utf-8").splitlines()[:3]
-        if line.strip()
-    ]
+    preview: List[Dict[str, Any]] = []
+    for line in target.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+            if isinstance(obj, dict):
+                preview.append(obj)
+        except json.JSONDecodeError:
+            continue
+        if len(preview) >= 3:
+            break
     return {
         "validation": validation,
         "preview": preview,

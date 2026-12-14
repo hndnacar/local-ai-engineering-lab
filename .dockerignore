@@ -1,0 +1,17 @@
+.git/
+.github/
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+data/vector_store.json
+data/checkpoints.sqlite3
+qdrant_storage/
+outputs/
+notes/
+docs/
+tests/
+*.mp4
+*.log

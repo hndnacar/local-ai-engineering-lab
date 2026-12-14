@@ -223,7 +223,10 @@ class OllamaClient:
         turn1_msg = [{"role": "user", "content": f"Remember this fact: {secret_fact} Reply briefly with OK."}]
         turn1 = self.chat(turn1_msg, temperature=0.0, num_predict=30)
 
-        question = "What did I tell you my favorite architecture is? If you don't know, say 'I don't know'."
+        question = (
+            "What exact fact did I just ask you to remember? "
+            "If you don't know, say 'I don't know'."
+        )
         stateless_turn2 = self.chat([{"role": "user", "content": question}], temperature=0.0, num_predict=50)
 
         stateful_messages = [

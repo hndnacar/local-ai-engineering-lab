@@ -15,6 +15,7 @@ import json
 import sqlite3
 import time
 import uuid
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
@@ -36,36 +37,38 @@ class SQLiteCheckpointer:
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS checkpoints (
-                    thread_id TEXT PRIMARY KEY,
-                    next_node TEXT,
-                    status TEXT,
-                    state_json TEXT,
-                    updated_at REAL
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            with conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS checkpoints (
+                        thread_id TEXT PRIMARY KEY,
+                        next_node TEXT,
+                        status TEXT,
+                        state_json TEXT,
+                        updated_at REAL
+                    )
+                    """
                 )
-                """
-            )
 
     def save(self, thread_id: str, next_node: str, status: str, state: Dict[str, Any]) -> None:
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                INSERT INTO checkpoints (thread_id, next_node, status, state_json, updated_at)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT(thread_id) DO UPDATE SET
-                    next_node = excluded.next_node,
-                    status = excluded.status,
-                    state_json = excluded.state_json,
-                    updated_at = excluded.updated_at
-                """,
-                (thread_id, next_node, status, json.dumps(state, ensure_ascii=False), time.time()),
-            )
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO checkpoints (thread_id, next_node, status, state_json, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(thread_id) DO UPDATE SET
+                        next_node = excluded.next_node,
+                        status = excluded.status,
+                        state_json = excluded.state_json,
+                        updated_at = excluded.updated_at
+                    """,
+                    (thread_id, next_node, status, json.dumps(state, ensure_ascii=False), time.time()),
+                )
 
     def load(self, thread_id: str) -> Optional[Dict[str, Any]]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             row = conn.execute(
                 "SELECT thread_id, next_node, status, state_json, updated_at FROM checkpoints WHERE thread_id = ?",
                 (thread_id,),
@@ -81,7 +84,7 @@ class SQLiteCheckpointer:
         }
 
     def list_threads(self, limit: int = 20) -> List[Dict[str, Any]]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             rows = conn.execute(
                 "SELECT thread_id, next_node, status, updated_at FROM checkpoints ORDER BY updated_at DESC LIMIT ?",
                 (limit,),
@@ -176,9 +179,13 @@ class StateGraph:
             current_node = next_node
             hops += 1
 
+        final_status = "completed" if current_node == END else "max_hops_reached"
+        if final_status != "completed":
+            self.checkpointer.save(thread_id, current_node, final_status, state)
+
         return {
             "thread_id": thread_id,
-            "status": "completed",
+            "status": final_status,
             "paused_before": None,
             "state": state,
         }

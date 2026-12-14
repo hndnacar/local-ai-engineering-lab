@@ -99,6 +99,8 @@ def calculate_kv_cache(
         raise ValueError("seq_len and concurrent must be positive integers.")
 
     if layers is not None and kv_heads is not None:
+        if layers <= 0 or kv_heads <= 0 or head_dim <= 0:
+            raise ValueError("layers, kv_heads, and head_dim must be positive integers.")
         model_name = f"custom-{layers}L-{kv_heads}kv-{head_dim}d"
         weights_gb = 0.0
     else:

@@ -48,12 +48,13 @@ def run_peft_math_demo(
     w_lora = w_base + delta_lora
 
     # --- 2. DoRA (Weight-Decomposed Low-Rank Adaptation) ---
-    # Decompose W into column-wise magnitude m and unit direction V
-    m_vec = np.linalg.norm(w_base, axis=0, keepdims=True)  # shape: (1, in_features)
+    # For linear weight W of shape (out_features, in_features), decompose per output channel (axis=1)
+    # into magnitude vector m of shape (out_features, 1) and unit direction V.
+    m_vec = np.linalg.norm(w_base, axis=1, keepdims=True)  # shape: (out_features, 1)
     v_plus_delta = w_base + delta_lora
-    col_norms = np.maximum(np.linalg.norm(v_plus_delta, axis=0, keepdims=True), 1e-8)
+    row_norms = np.maximum(np.linalg.norm(v_plus_delta, axis=1, keepdims=True), 1e-8)
     m_updated = m_vec * (1.0 + rng.normal(0, 0.01, size=m_vec.shape))
-    w_dora = m_updated * (v_plus_delta / col_norms)
+    w_dora = m_updated * (v_plus_delta / row_norms)
 
     # --- 3. PiSSA (Principal Singular Values & Vectors Adaptation) ---
     # SVD(W) = U @ diag(S) @ Vt -> top-r forms initial adapter, remainder is frozen W_res

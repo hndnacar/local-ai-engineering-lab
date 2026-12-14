@@ -12,9 +12,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from local_ai_studio import __version__
 from local_ai_studio.agents.multi_agent import MultiAgentCrew
 from local_ai_studio.agents.recursive_agent import RecursiveAgent
 from local_ai_studio.agents.state_graph import SQLiteCheckpointer, build_ai_engineering_workflow
+from local_ai_studio.agents.tools import ToolRegistry
 from local_ai_studio.core.ollama_client import OllamaClient
 from local_ai_studio.finetuning.dataset_tools import load_sample_dataset
 from local_ai_studio.finetuning.lora_math import run_peft_math_demo
@@ -37,15 +39,16 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 app = FastAPI(
     title="LocalAI Engineering Lab",
     description="Unified local AI engineering workbench covering LLM Basics, Agents, RAG, Voice, Fine-Tuning, and Inference Physics.",
-    version="1.0.0",
+    version=__version__,
 )
 
 ollama_client = OllamaClient()
 rag_pipeline = RAGPipeline(ollama=ollama_client)
-recursive_agent = RecursiveAgent(ollama=ollama_client)
+tool_registry = ToolRegistry(rag=rag_pipeline)
+recursive_agent = RecursiveAgent(ollama=ollama_client, registry=tool_registry)
 multi_agent_crew = MultiAgentCrew(ollama=ollama_client, rag=rag_pipeline)
 decision_engine = DecisionEngine(ollama=ollama_client)
-voice_pipeline = VoiceAssistantPipeline(agent=recursive_agent)
+voice_pipeline = VoiceAssistantPipeline(ollama=ollama_client, registry=tool_registry)
 checkpointer = SQLiteCheckpointer()
 
 
@@ -158,6 +161,7 @@ def serve_dashboard() -> FileResponse:
 @app.get("/api/health")
 def api_health() -> Dict[str, Any]:
     return {
+        "version": __version__,
         "hardware": inspect_local_hardware(),
         "rag": rag_pipeline.status(),
         "presets": {
@@ -193,10 +197,16 @@ def api_llm_chat(req: ChatRequest) -> Dict[str, Any]:
 @app.post("/api/llm/stream")
 def api_llm_stream(req: ChatRequest) -> StreamingResponse:
     messages = list(req.history) + [{"role": "user", "content": req.prompt}]
-    return StreamingResponse(
-        ollama_client.stream_chat(messages=messages, model=req.model, temperature=req.temperature),
-        media_type="text/plain; charset=utf-8",
-    )
+
+    def _safe_stream():
+        try:
+            yield from ollama_client.stream_chat(
+                messages=messages, model=req.model, temperature=req.temperature
+            )
+        except Exception as exc:
+            yield f"\n[Stream error: {exc}]"
+
+    return StreamingResponse(_safe_stream(), media_type="text/plain; charset=utf-8")
 
 
 @app.post("/api/llm/stateless-demo")
@@ -395,6 +405,8 @@ def api_decision_engine(req: DecisionRequest) -> Dict[str, Any]:
             instruction=req.instruction,
             model=req.model,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Decision engine failed: {exc}") from exc
 

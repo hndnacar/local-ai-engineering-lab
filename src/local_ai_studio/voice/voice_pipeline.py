@@ -10,12 +10,21 @@ Architecture:
 
 from __future__ import annotations
 
+import os
 import platform
 import re
 import subprocess
 from typing import Any, Dict, Optional
 
 from local_ai_studio.agents.recursive_agent import RecursiveAgent
+from local_ai_studio.agents.tools import ToolRegistry
+from local_ai_studio.core.ollama_client import OllamaClient
+
+VOICE_SYSTEM_PROMPT = (
+    "You are a fast, friendly local Voice AI Assistant. "
+    "Use tools when helpful, and respond in 2-4 clear spoken sentences without Markdown formatting, "
+    "in the user's language."
+)
 
 
 def sanitize_for_speech(text: str) -> str:
@@ -30,14 +39,23 @@ def speak_windows_sapi(text: str) -> bool:
     """Optional offline Windows native TTS via System.Speech (zero external downloads)."""
     if platform.system().lower() != "windows":
         return False
-    safe_text = sanitize_for_speech(text).replace("'", " ")[:500]
+    safe_text = sanitize_for_speech(text)[:500]
+    if not safe_text:
+        return False
     cmd = (
         "Add-Type -AssemblyName System.Speech; "
         "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-        f"$s.Speak('{safe_text}')"
+        "$s.Speak($env:LOCAL_AI_TTS_TEXT)"
     )
+    env = os.environ.copy()
+    env["LOCAL_AI_TTS_TEXT"] = safe_text
     try:
-        subprocess.run(["powershell", "-NoProfile", "-Command", cmd], timeout=30, check=True)
+        subprocess.run(
+            ["powershell", "-NoProfile", "-Command", cmd],
+            env=env,
+            timeout=30,
+            check=True,
+        )
         return True
     except (subprocess.SubprocessError, FileNotFoundError):
         return False
@@ -46,12 +64,16 @@ def speak_windows_sapi(text: str) -> bool:
 class VoiceAssistantPipeline:
     """End-to-end voice turn handler combining Agent + RAG + speech formatting."""
 
-    def __init__(self, agent: Optional[RecursiveAgent] = None) -> None:
+    def __init__(
+        self,
+        agent: Optional[RecursiveAgent] = None,
+        ollama: Optional[OllamaClient] = None,
+        registry: Optional[ToolRegistry] = None,
+    ) -> None:
         self.agent = agent or RecursiveAgent(
-            system_prompt=(
-                "You are a fast, friendly local Voice AI Assistant. "
-                "Use tools when helpful, and respond in 2-4 clear spoken sentences without Markdown formatting."
-            )
+            ollama=ollama,
+            registry=registry,
+            system_prompt=VOICE_SYSTEM_PROMPT,
         )
 
     def handle_transcript(
